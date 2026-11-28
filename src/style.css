@@ -225,3 +225,12 @@ button.av{font-size:26px}
 .konfeti{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
 .konfeti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:dus linear forwards}
 @keyframes dus{to{top:105%;transform:rotate(720deg) translateX(40px)}}
+/* --- v1.3: eyleme dönük görev kartları --- */
+.gk{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(20,25,60,.06)}
+.gk>i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:19px;background:var(--bg);flex:none}
+.gk b{display:block;font-size:15.5px}
+.gk .bar{margin:5px 0 3px;height:6px}
+.gk .bar i{background:var(--pri)}
+.gk.ok>i{background:var(--ok);color:#fff;font-weight:800}
+.gk.ok b{color:var(--mut)}
+.gk .btn{flex:none}

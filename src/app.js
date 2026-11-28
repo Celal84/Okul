@@ -198,7 +198,8 @@ function konuSayfa(id) {
   <div class="card" style="text-align:center"><div style="font-size:50px;line-height:1.1">${k.e}</div><div class="mut sm" style="margin-top:4px">${D.ad} · ${k.sinif}. sınıf</div><div style="font-size:22px">${yildiz(yildizSay(id))}</div>${bitti ? '<div class="mut sm">Bu konuyu tamamladın 🎉</div>' : ''}</div>
   <div class="steps">${adimlar.map(([h, e, t, alt, ok], i) => `<button class="${ok ? 'ok' : i === sira ? 'on' : ''}" data-go="#/k/${id}/${h}"><i>${ok ? '✓' : i + 1}</i><span class="sp"><b>${e} ${t}</b><span class="mut sm">${alt}</span></span></button>`).join('')}
   ${k.uret && GEN[k.uret[0]] ? `<button data-go="#/k/${id}/alis"><i>♾️</i><span class="sp"><b>Sınırsız alıştırma</b><span class="mut sm">Her seferinde yeni sorular</span></span></button>` : ''}</div>
-  <button class="btn big" style="background:${D.r}" data-go="#/k/${id}/${hedef}">${etiket} →</button></div>`;
+  <button class="btn big" style="background:${D.r}" data-go="#/k/${id}/${hedef}">${etiket} →</button>
+  ${gorevden ? '<button class="btn ghost" style="margin-top:10px" data-go="#/gorev">🎁 Görevlere dön</button>' : ''}</div>`;
 }
 
 /* ---------- konu anlatımı ---------- */
@@ -307,7 +308,7 @@ function sonucCiz() {
   return `<div class="card res pop"><div class="big">${y >= 90 ? '🏆' : y >= 70 ? '🎉' : y >= 50 ? '👍' : '💪'}</div><h2>${y >= 90 ? 'Mükemmel!' : y >= 70 ? 'Çok iyi!' : y >= 50 ? 'İyi gidiyorsun!' : 'Biraz daha çalışalım'}</h2><div>${yildiz(st)}</div>
   <div class="kv"><div><b style="color:var(--ok)">${O.dogru}</b><span class="mut sm">doğru</span></div><div><b style="color:var(--no)">${n - O.dogru}</b><span class="mut sm">yanlış</span></div><div><b>%${y}</b><span class="mut sm">başarı</span></div></div>
   ${O.yanlis.length ? `<p class="mut sm">Yanlış yaptığın ${O.yanlis.length} soru Akıllı Tekrar'a eklendi; yarın yeniden sorulacak.</p>` : ''}
-  <div class="two"><button class="btn ghost" data-go="${O.geri}">Bitir</button>${O.yanlis.length ? '<button class="btn" data-act="yanlislar">Yanlışları tekrar çöz</button>' : (O.konu || O.tekrarla) ? `<button class="btn" data-act="yeniden" data-go="${O.tekrarla || '#/k/' + O.konu + '/test'}">Yeniden çöz</button>` : ''}</div></div>`;
+  <div class="two"><button class="btn ghost" data-go="${gorevden ? '#/gorev' : O.geri}">${gorevden ? '🎁 Görevlere dön' : 'Bitir'}</button>${O.yanlis.length ? '<button class="btn" data-act="yanlislar">Yanlışları tekrar çöz</button>' : (O.konu || O.tekrarla) ? `<button class="btn" data-act="yeniden" data-go="${O.tekrarla || '#/k/' + O.konu + '/test'}">Yeniden çöz</button>` : ''}</div></div>`;
 }
 ACT.yanlislar = () => testAc({ ad: 'Yanlışlarım', sorular: O.yanlis.map(q => ({ ...q, c: [q.c[q.d], ...q.c.filter((_, i) => i !== q.d)] })), geri: O.geri });
 ACT.yeniden = () => ciz();

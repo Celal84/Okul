@@ -147,7 +147,7 @@ function mufredat(d) {
 const SOZ = ['Bugün yeni bir şey öğrenmeye hazır mısın?', 'Her gün biraz, her gün daha iyi!', 'Görevlerini bitir, sandığı aç!', 'Birlikte harika işler çıkaracağız!', 'Hadi yıldızları toplayalım!'];
 const gorevSatir = x => `<div class="gv ${x.ok ? 'ok' : ''}"><i>${x.ok ? '✓' : x.e}</i><span class="sp"><b>${x.ad}</b><div class="bar"><i style="width:${x.a / x.b * 100}%"></i></div></span><em>${x.a}/${x.b}</em></div>`;
 function evim() {
-  gorevKontrol(); save();
+  gorevKontrol(); save(); gorevden = false;
   const gd = gDurum(), n = bekleyen().length + tekrarKonu().length;
   const son = KONU[S.son] && KONU[S.son].sinif === S.sinif ? KONU[S.son] : null;
   return `<div class="top"><button class="av zipla" data-go="#/odul">${S.av}</button><div class="sp"><h1>Merhaba ${esc(S.ad)}!</h1><div class="mut sm">${S.sinif}. sınıf · Seviye ${seviye()} ${unvan()}</div></div><button class="ib" data-go="#/ayar" aria-label="Ayarlar">⚙️</button></div>
@@ -175,14 +175,28 @@ function dersSayfa(d) {
 }
 
 /* ---------- görevler ve ödüller ---------- */
-function gorevSayfa() {
-  gorevKontrol(); save();
-  const gd = gDurum(), hd = hDurum();
-  return `${baslik('🎁 Görevler')}
-  <div class="sec">Bugün · her görev 20 🪙, hepsi +50 🪙</div><div class="card gvk">${gd.map(gorevSatir).join('')}</div>
-  <div class="sec">Bu hafta · her görev 100 🪙, hepsi +200 🪙</div><div class="card gvk">${hd.map(gorevSatir).join('')}</div>
-  <p class="mut sm" style="text-align:center;margin-top:14px">Günlük görevler her gün, haftalık görevler her pazartesi yenilenir.</p>`;
+let gorevden = false;
+// Görev için müfredatta sıradaki gerçek konuyu bulur; orada yapılan iş dersin kendi ilerlemesine yazılır.
+function gorevHedef(id) {
+  const bugunDers = bugun().ders || {}, ds = dersler(S.sinif).map(d => mufredat(d)).sort((a, b) => a.fark - b.fark);
+  const konuBul = alan => { for (const m of ds) { const k = m.ks.find(k => alan === 't' ? yildizSay(k.id) === 0 : !(S.konu[k.id] || {})[alan]); if (k) return k; } return ds[0].ks[0]; };
+  const adim = { ogren: ['a', 'anlat'], kart: ['k', 'kart'], esle: ['e', 'esle'], test: ['t', 'test'], soru: ['t', 'test'], dogru: ['t', 'test'], yildiz: ['t', ''] }[id];
+  if (adim) { const k = konuBul(adim[0]); return { go: '#/k/' + k.id + (adim[1] ? '/' + adim[1] : ''), alt: DERS[k.ders].e + ' ' + DERS[k.ders].ad + ' · ' + k.ad }; }
+  if (id === 'iki' || id === 'ders') { const m = ds.find(m => !bugunDers[m.ks[0].ders]) || ds[0], d = m.ks[0].ders; return { go: '#/d/' + d, alt: DERS[d].e + ' ' + DERS[d].ad + ' dersine git' }; }
+  return { go: '#/', alt: 'Bugün de bir konu çalış' };
 }
+const gorevKart = (x, hafta) => { const h = gorevHedef(x.id); return `<div class="gk ${x.ok ? 'ok' : ''}"><i>${x.ok ? '✓' : x.e}</i><div class="sp"><b>${x.ad}</b><div class="bar"><i style="width:${x.a / x.b * 100}%"></i></div><span class="mut sm">${x.ok ? 'Tamamlandı · +' + (hafta ? 100 : 20) + ' 🪙' : x.a + '/' + x.b + ' · ' + esc(h.alt)}</span></div>${x.ok ? '' : `<button class="btn sm" data-act="gorevGit" data-v="${h.go}">Başla</button>`}</div>`; };
+function gorevSayfa() {
+  gorevKontrol(); save(); gorevden = false;
+  const gd = gDurum(), hd = hDurum(), kalan = gd.find(x => !x.ok);
+  return `${baslik('🎁 Görevler')}
+  <div class="hero" style="margin-bottom:6px"><div class="row"><h2 class="sp">Bugün ${gd.filter(x => x.ok).length}/3 görev</h2><b>🪙 ${S.jeton}</b></div><div class="bar"><i style="width:${gd.filter(x => x.ok).length / 3 * 100}%"></i></div>
+  ${kalan ? `<button class="btn" style="background:#fff;color:var(--pri);margin-top:12px" data-act="gorevGit" data-v="${gorevHedef(kalan.id).go}">Sıradaki görev: ${kalan.ad} →</button>` : '<div style="margin-top:10px;font-weight:700">🎉 Bugünün tüm görevleri bitti. Yarın yenileri gelecek!</div>'}</div>
+  <div class="sec">Bugün · her görev 20 🪙, hepsi +50 🪙</div>${gd.map(x => gorevKart(x)).join('')}
+  <div class="sec">Bu hafta · her görev 100 🪙, hepsi +200 🪙</div>${hd.map(x => gorevKart(x, 1)).join('')}
+  <p class="mut sm" style="text-align:center;margin-top:14px">Görevler seni müfredatta sıradaki konuya götürür; burada yaptıkların derslerdeki ilerlemene de işlenir. Günlük görevler her gün, haftalık görevler her pazartesi yenilenir.</p>`;
+}
+ACT.gorevGit = v => { gorevden = true; git(v); };
 function odulSayfa() {
   const sv = seviye(), ic = S.xp % 200;
   const al = (tur, v, fiyat, sahip, ic2) => `<button class="${sahip ? 'var' : ''} ${(tur === 'av' ? S.av : S.tema) === v ? 'on' : ''}" data-act="al" data-v="${tur}:${v}:${fiyat}">${ic2}<small>${sahip ? ((tur === 'av' ? S.av : S.tema) === v ? 'Seçili' : 'Kullan') : fiyat + ' 🪙'}</small></button>`;
