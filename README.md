@@ -31,7 +31,7 @@ Bir oyunu güncellemek için kaynak deposunda derlenen web çıktısını ilgili
 
 ## Yapı
 - `VERSION` — sürüm numarası (X.Y.Z). Başlıkta, APK adında ve sürüm etiketinde kullanılır.
-- `src/template.html`, `src/style.css`, `src/app.js` — ana uygulama; `src/ekstra.js` — görevler, ödüller, müfredat takibi, veli ekranı, ayarlar; `src/basla.js` — açılış
+- `src/template.html`, `src/style.css`, `src/app.js` — ana uygulama; `src/ekstra.js` — görevler, ödüller, müfredat takibi, veli ekranı, ayarlar; `src/bulmaca.js` — bulmacalar; `src/basla.js` — açılış
 - `src/data/<ders>-<sınıf>.js` — ders içerikleri (biçim ve kurallar: `tools/ICERIK.md`)
 - `android/` — birleşik WebView kabuğu (Türkçe/İngilizce seslendirme, ses tanıma, hatırlatma). Paket: `com.celal.homework` — **değiştirmeyin**, kayıtlar silinir.
 - `tools/build.py` — web derlemesi → `dist/www`

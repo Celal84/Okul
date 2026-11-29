@@ -122,6 +122,7 @@ const ust = () => {
   if (!a) return null;
   if (a === 'k') return c ? '#/k/' + b : '#/d/' + KONU[b].ders;
   if (a === 'q') return O && O.geri ? O.geri : '#/';
+  if (a === 'b' && b) return '#/b';
   return '#/';
 };
 window.__hwBack = () => { const u = ust(); if (!u) return 'exit'; sus(); git(u); return ''; };
@@ -147,6 +148,7 @@ function ciz() {
   else if (a === 'karne') html = karneSayfa();
   else if (a === 'ayar') html = ayarSayfa();
   else if (a === 'gorev') html = gorevSayfa();
+  else if (a === 'b') html = bulmacaSayfa(b);
   else if (a === 'odul') html = odulSayfa();
   else if (a === 'veli') html = veliSayfa();
   else return git('#/');

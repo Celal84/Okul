@@ -158,6 +158,7 @@ function evim() {
   ${son ? `<button class="card cta" style="--c:${DERS[son.ders].r}" data-go="#/k/${son.id}"><span class="em">${son.e}</span><span class="sp"><b>Kaldığın yerden devam et</b><span class="mut sm">${DERS[son.ders].ad} · ${esc(son.ad)}</span></span><span>›</span></button>` : ''}
   <p class="lead">Hangi dersi çalışalım?</p>
   <div class="grid">${dersler(S.sinif).map((d, i) => { const m = mufredat(d); return `<button class="tile gir" style="--c:${DERS[d].r};animation-delay:${i * 45}ms" data-go="#/d/${d}"><span class="em">${DERS[d].e}</span><b>${DERS[d].ad}</b><span class="sm">${m.biten}/${m.ks.length} konu${oyunlar(d).length ? ' · 🎮' : ''}</span><div class="bar"><i style="width:${m.biten / m.ks.length * 100}%"></i></div></button>`; }).join('')}</div>
+  <button class="card cta bulm" data-go="#/b"><span class="em">🧩</span><span class="sp"><b>Bulmacalar</b><span class="mut sm">Kelime avı, sudoku, hafıza, yapboz ve dahası</span></span><span>›</span></button>
   <div class="alt"><button data-go="#/odul"><span>🏆</span>Ödüllerim</button><button data-go="#/karne"><span>📊</span>Karnem</button><button data-go="#/veli"><span>👨‍👩‍👧</span>Veli</button></div>`;
 }
 
