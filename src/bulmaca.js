@@ -19,7 +19,7 @@ const KELIME = {
 };
 const HARF = 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ';
 const buyuk = w => w.toLocaleUpperCase('tr');
-const kelimeSec = (n, maxUz) => { const kat = pick(Object.keys(KELIME)); return { kat, ws: shuffle(KELIME[kat].filter(w => w.length <= maxUz)).slice(0, n).map(buyuk) }; };
+const kelimeSec = (n, maxUz) => { const uyan = Object.keys(KELIME).filter(k => KELIME[k].filter(w => w.length <= maxUz).length >= n), kat = pick(uyan.length ? uyan : Object.keys(KELIME)); return { kat, ws: shuffle(KELIME[kat].filter(w => w.length <= maxUz)).slice(0, n).map(buyuk) }; };
 const EMO = ['🐶', '🐱', '🦊', '🐼', '🐸', '🦁', '🐵', '🐧', '🦄', '🐙', '🍎', '🍌', '🍓', '🍉', '⚽', '🚀', '🌈', '⭐', '🎈', '🚗'];
 const FARK = [['😀', '😃'], ['🐶', '🐕'], ['🌕', '🌝'], ['🍎', '🍅'], ['⭐', '🌟'], ['🐱', '😺'], ['🔵', '🟣'], ['🌲', '🌳'], ['🚗', '🚙'], ['🍊', '🍑'], ['🌸', '🌺'], ['🐟', '🐠']];
 let B = {};
