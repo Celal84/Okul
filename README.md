@@ -13,7 +13,7 @@ Din Kültürü (4), İnsan Hakları (4), Trafik Güvenliği (4), Müzik, Görsel
 
 Her konuda: **Konu Anlatımı** (hafıza ipuçlu) → **Bilgi Kartları** → **Eşleştir** → **Test** → matematikte **Sınırsız Alıştırma**.
 Yanlış yapılan sorular **Akıllı Tekrar**'a düşer (1-2-4-7-14 gün aralıklı tekrar); çalışılan konular 1-3-7-14-30 gün sonra hatırlatılır.
-Günlük ve haftalık **görevler**, jeton, rozet, seviye, karakter/tema dükkânı ile ödüllendirme; her derste okul takvimine göre **müfredat yolu**.
+Her gün uygulamanın hazırladığı **Bugünkü Plan** (tekrar + müfredatta sıradaki konular) adım adım yönlendirir; haftalık görevler, jeton, rozet, seviye, karakter/tema dükkânı ile ödüllendirme; her derste okul takvimine göre **müfredat yolu**.
 **Veli ekranı** (çarpım sorusuyla açılır): süre, başarı, ders tablosu, zayıf konular, uyarı ve öneriler, süre sınırı, yedek.
 
 ### Gömülü oyunlar (eski uygulamaların tamamı)

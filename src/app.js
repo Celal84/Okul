@@ -201,7 +201,7 @@ function konuSayfa(id) {
   <div class="steps">${adimlar.map(([h, e, t, alt, ok], i) => `<button class="${ok ? 'ok' : i === sira ? 'on' : ''}" data-go="#/k/${id}/${h}"><i>${ok ? '✓' : i + 1}</i><span class="sp"><b>${e} ${t}</b><span class="mut sm">${alt}</span></span></button>`).join('')}
   ${k.uret && GEN[k.uret[0]] ? `<button data-go="#/k/${id}/alis"><i>♾️</i><span class="sp"><b>Sınırsız alıştırma</b><span class="mut sm">Her seferinde yeni sorular</span></span></button>` : ''}</div>
   <button class="btn big" style="background:${D.r}" data-go="#/k/${id}/${hedef}">${etiket} →</button>
-  ${gorevden ? '<button class="btn ghost" style="margin-top:10px" data-go="#/gorev">🎁 Görevlere dön</button>' : ''}</div>`;
+  ${gorevden ? '<button class="btn ghost" style="margin-top:10px" data-go="#/">📋 Bugünkü plana dön</button>' : ''}</div>`;
 }
 
 /* ---------- konu anlatımı ---------- */
@@ -214,7 +214,7 @@ function anlatCiz() {
   return `<div style="--c:${D.r}">${baslik(esc(k.ad), '#/k/' + O.id, `<button class="ib" data-act="oku">🔊</button>`)}
   <div class="card lesson pop">${son ? `<h2>💡 Hafıza İpucu</h2><div class="tip">${zengin(k.ipucu)}</div><p class="mut" style="font-size:15px">Harika! Konuyu bitirdin. Şimdi kartlarla pekiştir, sonra testi çöz.</p>` : `<div class="mut sm">${O.i + 1} / ${n}</div><h2>${zengin(a.b)}</h2><p>${zengin(a.m)}</p>${a.o ? `<div class="ex"><b>Örnek:</b> ${zengin(a.o)}</div>` : ''}`}</div>
   <div class="dots">${Array.from({ length: n + 1 }, (_, i) => `<i class="${i === O.i ? 'on' : ''}"></i>`).join('')}</div>
-  <div class="two">${O.i ? '<button class="btn ghost" data-act="anlatGeri">← Geri</button>' : ''}${son ? `<button class="btn" style="background:${D.r}" data-go="#/k/${O.id}/kart">Kartlara geç →</button>` : `<button class="btn" style="background:${D.r}" data-act="anlatIleri">Devam →</button>`}</div></div>`;
+  <div class="two">${O.i ? '<button class="btn ghost" data-act="anlatGeri">← Geri</button>' : ''}${son ? gorevden ? planDugme() : `<button class="btn" style="background:${D.r}" data-go="#/k/${O.id}/kart">Kartlara geç →</button>` : `<button class="btn" style="background:${D.r}" data-act="anlatIleri">Devam →</button>`}</div></div>`;
 }
 ACT.oku = () => O && O.metin && soyle(O.metin, O.en);
 ACT.anlatGeri = () => { O.i--; sus(); $('#app').innerHTML = anlatCiz(); };
@@ -231,7 +231,7 @@ function kartCiz() {
   if (!O.sira.length) {
     const r = kayit(O.id); if (!r.k) { r.k = 1; S.xp += 20; } if (!O.bitti) { O.bitti = 1; olay('k', k.ders); }
     return `<div style="--c:${D.r}">${baslik('Bilgi Kartları', '#/k/' + O.id)}<div class="card res pop"><div class="big">🃏</div><h2>Tüm kartları öğrendin!</h2><p class="mut">Şimdi eşleştirme oyununda hızını dene.</p>
-    <div class="two"><button class="btn ghost" data-go="#/k/${O.id}">Konuya dön</button><button class="btn" style="background:${D.r}" data-go="#/k/${O.id}/esle">Eşleştir →</button></div></div></div>`;
+    <div class="two">${gorevden ? planDugme() : `<button class="btn ghost" data-go="#/k/${O.id}">Konuya dön</button><button class="btn" style="background:${D.r}" data-go="#/k/${O.id}/esle">Eşleştir →</button>`}</div></div></div>`;
   }
   const c = k.kartlar[O.sira[0]];
   O.metin = c[0]; O.en = ingMi(c[0], k.ders);
@@ -256,7 +256,7 @@ function esleCiz() {
   if (O.tamam.length === O.sol.length) {
     const sn = Math.round((Date.now() - O.t0) / 1000), r = kayit(O.id); if (!r.e) { r.e = 1; S.xp += 20; } if (!O.bitti) { O.bitti = 1; olay('e', k.ders); }
     return `<div style="--c:${D.r}">${baslik('Eşleştir', '#/k/' + O.id)}<div class="card res pop"><div class="big">🧩</div><h2>Hepsini eşleştirdin!</h2><div class="kv"><div><b>${sn} sn</b><span class="mut sm">süre</span></div><div><b>${O.hata}</b><span class="mut sm">hata</span></div></div>
-    <div class="two"><button class="btn ghost" data-go="#/k/${O.id}/esle" data-act="yeniden">Tekrar oyna</button><button class="btn" style="background:${D.r}" data-go="#/k/${O.id}/test">Teste geç →</button></div></div></div>`;
+    <div class="two">${gorevden ? planDugme() : `<button class="btn ghost" data-go="#/k/${O.id}/esle" data-act="yeniden">Tekrar oyna</button><button class="btn" style="background:${D.r}" data-go="#/k/${O.id}/test">Teste geç →</button>`}</div></div></div>`;
   }
   const h = (i, yan) => `<button class="mt ${O.tamam.includes(i) ? 'done' : ''} ${O.s && O.s[0] === yan && O.s[1] === i ? 'sel' : ''}" data-act="esle" data-v="${yan}${i}">${zengin(k.kartlar[i][yan === 'L' ? 0 : 1])}</button>`;
   return `<div style="--c:${D.r}">${baslik('Eşleştir', '#/k/' + O.id)}<p class="mut sm" style="margin-bottom:10px">Soldaki kartı sağdaki eşiyle eşleştir.</p>
@@ -305,12 +305,13 @@ ACT.sonraki = () => { O.i++; O.sec = null; $('#app').innerHTML = soruCiz(); wind
 function sonucCiz() {
   const n = O.sorular.length, y = Math.round(O.dogru / n * 100), st = y >= 90 ? 3 : y >= 70 ? 2 : y >= 50 ? 1 : 0;
   if (O.konu && !O.bitti) { O.once = yildizSay(O.konu); const r = kayit(O.konu); r.t = Math.max(r.t || 0, y); r.tk = r.son && r.son !== gun() ? Math.min((r.tk || 0) + 1, 4) : (r.tk || 0); r.son = gun(); r.n = (r.n || 0) + 1; }
-  if (!O.bitti) { S.xp += st * 10; O.bitti = 1; olay('t', O.sorular[0].ders, { y, yeni: !!O.konu && !O.once && yildizSay(O.konu) > 0 }); }
+  if (!O.bitti) { S.xp += st * 10; O.bitti = 1; olay('t', O.sorular[0].ders, { y, yeni: !!O.konu && !O.once && yildizSay(O.konu) > 0, konu: O.konu, tekrar: O.tekrar }); }
   sekmeler('');
   return `<div class="card res pop"><div class="big">${y >= 90 ? '🏆' : y >= 70 ? '🎉' : y >= 50 ? '👍' : '💪'}</div><h2>${y >= 90 ? 'Mükemmel!' : y >= 70 ? 'Çok iyi!' : y >= 50 ? 'İyi gidiyorsun!' : 'Biraz daha çalışalım'}</h2><div>${yildiz(st)}</div>
   <div class="kv"><div><b style="color:var(--ok)">${O.dogru}</b><span class="mut sm">doğru</span></div><div><b style="color:var(--no)">${n - O.dogru}</b><span class="mut sm">yanlış</span></div><div><b>%${y}</b><span class="mut sm">başarı</span></div></div>
   ${O.yanlis.length ? `<p class="mut sm">Yanlış yaptığın ${O.yanlis.length} soru Akıllı Tekrar'a eklendi; yarın yeniden sorulacak.</p>` : ''}
-  <div class="two"><button class="btn ghost" data-go="${gorevden ? '#/gorev' : O.geri}">${gorevden ? '🎁 Görevlere dön' : 'Bitir'}</button>${O.yanlis.length ? '<button class="btn" data-act="yanlislar">Yanlışları tekrar çöz</button>' : (O.konu || O.tekrarla) ? `<button class="btn" data-act="yeniden" data-go="${O.tekrarla || '#/k/' + O.konu + '/test'}">Yeniden çöz</button>` : ''}</div></div>`;
+  ${gorevden ? `<div style="margin-top:14px">${planDugme()}</div>${O.konu && y < 50 ? `<button class="btn ghost" style="margin-top:10px" data-act="yeniden" data-go="#/k/${O.konu}/test">Yeniden dene</button>` : ''}` : ''}
+  <div class="two" style="${gorevden ? 'display:none' : ''}"><button class="btn ghost" data-go="${O.geri}">Bitir</button>${O.yanlis.length ? '<button class="btn" data-act="yanlislar">Yanlışları tekrar çöz</button>' : (O.konu || O.tekrarla) ? `<button class="btn" data-act="yeniden" data-go="${O.tekrarla || '#/k/' + O.konu + '/test'}">Yeniden çöz</button>` : ''}</div></div>`;
 }
 ACT.yanlislar = () => testAc({ ad: 'Yanlışlarım', sorular: O.yanlis.map(q => ({ ...q, c: [q.c[q.d], ...q.c.filter((_, i) => i !== q.d)] })), geri: O.geri });
 ACT.yeniden = () => ciz();
