@@ -109,6 +109,10 @@ select{font:inherit;font-size:15px;border-radius:10px;padding:4px 8px;border:2px
 .stamp b{display:block;line-height:1.15}
 .stamp small{display:block;font-size:11px;color:var(--sc);font-weight:800;margin-top:2px}
 .item .cf{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none}
+.mapwrap{transition:background .4s}
+.mapwrap.space{background:radial-gradient(circle at 50% 45%,#1e3a8a 0,#0f1b4d 45%,#060b24 100%)}
+.mapwrap.space .legend{background:#fffe}
+.ctrl .gbtn{background:#8b5cf6;color:#fff;box-shadow:0 2px 0 #5b34c9;font-size:15px}
 .confetti{position:fixed;top:-30px;font-size:28px;pointer-events:none;animation:fall 1.6s ease-in forwards;z-index:50}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.2}}
 @media(max-width:900px){.view.on{flex-direction:column}aside{width:auto;max-height:42%}.fold{display:block}aside .q{padding-right:46px}}
@@ -130,7 +134,7 @@ select{font:inherit;font-size:15px;border-radius:10px;padding:4px 8px;border:2px
   <div class="mapwrap">
     <svg id="sw"></svg>
     <div class="chips" id="chips-w"></div>
-    <div class="ctrl"><button data-z="w+">＋</button><button data-z="w-">－</button><button data-z="w0">🌍</button></div>
+    <div class="ctrl"><button data-z="w+">＋</button><button data-z="w-">－</button><button data-z="w0">🌍</button><button id="gbtn" class="gbtn">🌐 Küre</button></div>
     <div class="legend"><i style="background:#22c55e"></i>Gittim <i style="background:repeating-linear-gradient(45deg,#f59e0b 0 4px,#fde68a 4px 8px)"></i>Gitmek istiyorum</div>
   </div>
   <aside id="p-w"></aside>
@@ -285,21 +289,36 @@ function mainPoly(f){
 
 // ---------- harita ----------
 function createMap(o){
-  const svg=d3.select(o.svg).attr("viewBox",`0 0 ${W} ${H}`);
-  const pat=svg.append("defs").append("pattern").attr("id","wp-"+o.kind).attr("patternUnits","userSpaceOnUse").attr("width",8).attr("height",8).attr("patternTransform","rotate(45)");
+  const svg=d3.select(o.svg).attr("viewBox",`0 0 ${W} ${H}`),wrap=svg.node().parentNode;
+  const defs=svg.append("defs");
+  const pat=defs.append("pattern").attr("id","wp-"+o.kind).attr("patternUnits","userSpaceOnUse").attr("width",8).attr("height",8).attr("patternTransform","rotate(45)");
   pat.append("rect").attr("width",8).attr("height",8).attr("fill","#fde68a");
   pat.append("rect").attr("width",4).attr("height",8).attr("fill","#f59e0b");
   const path=d3.geoPath(o.proj);
+  // Küre katmanları (yalnızca dünya haritasında, küre modunda görünür)
+  let gl=null;
+  if(o.globe){
+    const g1=defs.append("radialGradient").attr("id","oc-"+o.kind).attr("cx","35%").attr("cy","30%").attr("r","75%");
+    g1.append("stop").attr("offset","0").attr("stop-color","#e0f4ff");g1.append("stop").attr("offset","1").attr("stop-color","#7cc4f2");
+    const g2=defs.append("radialGradient").attr("id","sh-"+o.kind).attr("cx","38%").attr("cy","32%").attr("r","70%");
+    g2.append("stop").attr("offset",".55").attr("stop-color","#000").attr("stop-opacity",0);g2.append("stop").attr("offset","1").attr("stop-color","#001030").attr("stop-opacity",.38);
+    const stars=svg.append("g").attr("class","stars").attr("display","none");
+    for(let i=0;i<70;i++)stars.append("circle").attr("cx",Math.random()*W).attr("cy",Math.random()*H).attr("r",Math.random()*1.3+.3).attr("fill","#fff").attr("opacity",Math.random()*.7+.3);
+    gl={stars,sphere:svg.append("path").attr("fill",`url(#oc-${o.kind})`).attr("display","none"),
+        grat:svg.append("path").attr("fill","none").attr("stroke","#ffffff66").attr("stroke-width",.6).attr("display","none")};
+  }
   const root=svg.append("g");
-  let k=1;
+  let k=1,globe=false,moved=false;
   const sh=root.append("g").selectAll("path").data(o.feats).join("path").attr("class","shape").attr("d",path)
-    .on("click",(ev,d)=>o.onPick(d.e.key));
+    .on("click",(ev,d)=>{if(globe&&moved)return;o.onPick(d.e.key)});
   const lbG=root.append("g"),mkG=root.append("g");
-  o.feats.forEach(f=>{const mp=mainPoly(f);f.e.c2=path.centroid(mp||f);f.e.px=Math.sqrt(Math.max(path.area(mp||f),1))});
+  const shade=gl?svg.append("path").attr("fill",`url(#sh-${o.kind})`).attr("pointer-events","none").attr("display","none"):null;
+  o.feats.forEach(f=>{const mp=mainPoly(f);f.e.c2=path.centroid(mp||f);f.e.px=Math.sqrt(Math.max(path.area(mp||f),1));f.e.gc=d3.geoCentroid(mp||f);f.e.ga=Math.sqrt(d3.geoArea(mp||f))});
   const lb=lbG.selectAll("text").data(o.feats).join("text").attr("class","lbl").attr("x",d=>d.e.c2[0]).attr("y",d=>d.e.c2[1]).attr("display","none").text(d=>d.e.n);
-  const zoom=d3.zoom().scaleExtent([1,o.maxK||60]).on("zoom",ev=>{root.attr("transform",ev.transform);k=ev.transform.k;fix()});
+  const zoom=d3.zoom().scaleExtent([1,o.maxK||60]).on("zoom",ev=>{if(globe)return;root.attr("transform",ev.transform);k=ev.transform.k;fix()});
   svg.call(zoom).on("dblclick.zoom",null);
   function fix(){
+    if(globe){gdraw();return}
     lb.attr("display",d=>d.e.px*k>(o.lblMin||30)?null:"none").attr("font-size",11/k).style("stroke-width",3/k+"px");
     mkG.selectAll(".mk").attr("transform",d=>`translate(${d.e.c2}) scale(${1/k})`);
     pat.attr("patternTransform",`scale(${1/k}) rotate(45)`);
@@ -318,17 +337,115 @@ function createMap(o){
     const t=d3.zoomIdentity.translate(W/2,H/2).scale(kk).translate(-(x0+x1)/2,-(y0+y1)/2);
     svg.transition().duration(800).call(zoom.transform,t);
   }
+
+  // ---------- küre: döndür, iki parmakla yakınlaştır, hızlı çevirince fır dönsün ----------
+  const R0=H/2*.94,GKMAX=14,gproj=d3.geoOrthographic().translate([W/2,H/2]).precision(.3),gpath=d3.geoPath(gproj),grat=d3.geoGraticule10();
+  let rot=[-35,-30],gk=1,raf=0;
+  const clampK=v=>Math.max(.8,Math.min(GKMAX,v)),wrapL=v=>((v+540)%360)-180;
+  function gdraw(){
+    rot[0]=wrapL(rot[0]);rot[1]=Math.max(-89,Math.min(89,rot[1]));
+    gproj.rotate([rot[0],rot[1]]).scale(R0*gk);
+    const sp={type:"Sphere"};gl.sphere.attr("d",gpath(sp));gl.grat.attr("d",gpath(grat));shade.attr("d",gpath(sp));
+    sh.attr("d",gpath);
+    const ctr=[-rot[0],-rot[1]],vis=d=>d3.geoDistance(d.e.gc,ctr)<1.25;
+    lb.attr("display",d=>vis(d)&&d.e.ga*R0*gk>(o.lblMin||30)*.8?null:"none").filter(function(){return !this.getAttribute("display")})
+      .each(function(d){const p=gproj(d.e.gc);this.setAttribute("x",p[0]);this.setAttribute("y",p[1])});
+    lb.attr("font-size",11).style("stroke-width","3px");
+    mkG.selectAll(".mk").attr("display",d=>vis(d)?null:"none").attr("transform",d=>vis(d)?`translate(${gproj(d.e.gc)})`:null);
+    pat.attr("patternTransform","rotate(45)");
+  }
+  function stop(){if(raf)cancelAnimationFrame(raf);raf=0}
+  // Yumuşak geçiş: döndür + yakınlaştır
+  function animTo(r,kk,ms){
+    stop();const r0=rot.slice(),k0=gk,dl=wrapL(r[0]-r0[0]),t0=performance.now();ms=ms||800;
+    const step=now=>{const t=Math.min(1,(now-t0)/ms),e=d3.easeCubicInOut(t);rot=[r0[0]+dl*e,r0[1]+(r[1]-r0[1])*e];gk=k0+(kk-k0)*e;gdraw();raf=t<1?requestAnimationFrame(step):0};
+    raf=requestAnimationFrame(step);
+  }
+  // Açısal yarıçap (radyan) -> ekranda iyi görünen yakınlık
+  const kFor=a=>clampK(H*.3/(Math.sin(Math.min(Math.max(a,.02),Math.PI/2))*R0));
+  function lookAt(fs,pad){
+    const pts=fs.map(f=>f.e.gc),c=fs.length===1?pts[0]:d3.geoCentroid({type:"MultiPoint",coordinates:pts});
+    let a=0;fs.forEach(f=>{a=Math.max(a,d3.geoDistance(c,f.e.gc)+f.e.ga/1.6)});
+    animTo([-c[0],-c[1]],kFor(a*(1+(pad||0))));
+  }
+  // Dokunma / fare
+  const pts=new Map();let hist=[],pinch=null,vel=[0,0],start=[0,0];
+  const vbScale=()=>{const b=svg.node().getBoundingClientRect();return Math.max(W/b.width,H/b.height)};
+  const degPer=()=>180/Math.PI/(R0*gk);
+  function down(ev){
+    if(!globe)return;moved=!!raf;stop();start=[ev.clientX,ev.clientY];   // dönen küreyi durduran dokunuş ülke seçmez
+    pts.set(ev.pointerId,[ev.clientX,ev.clientY]);hist=[[performance.now(),rot[0],rot[1]]];
+    if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),k:gk,m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}}
+  }
+  function move(ev){
+    if(!globe||!pts.has(ev.pointerId))return;
+    const p=pts.get(ev.pointerId),s=vbScale();
+    if(pts.size===1){
+      const dx=(ev.clientX-p[0])*s,dy=(ev.clientY-p[1])*s;
+      if(Math.hypot(ev.clientX-start[0],ev.clientY-start[1])>6)moved=true;
+      rot[0]+=dx*degPer();rot[1]-=dy*degPer();
+      pts.set(ev.pointerId,[ev.clientX,ev.clientY]);
+      const now=performance.now();hist.push([now,rot[0],rot[1]]);while(hist.length>2&&now-hist[0][0]>90)hist.shift();
+      gdraw();
+    }else if(pts.size===2&&pinch){
+      pts.set(ev.pointerId,[ev.clientX,ev.clientY]);moved=true;
+      const [a,b]=[...pts.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      gk=clampK(pinch.k*Math.hypot(a[0]-b[0],a[1]-b[1])/Math.max(pinch.d,1));
+      rot[0]+=(m[0]-pinch.m[0])*s*degPer();rot[1]-=(m[1]-pinch.m[1])*s*degPer();pinch.m=m;
+      gdraw();
+    }
+  }
+  function up(ev){
+    if(!pts.has(ev.pointerId))return;pts.delete(ev.pointerId);
+    if(pts.size)return void(pinch=null,hist=[]);
+    if(pinch){pinch=null;return}
+    const now=performance.now(),h=hist.filter(x=>now-x[0]<120);
+    if(h.length<2||!moved)return;
+    const dt=Math.max(now-h[0][0],8);
+    vel=[wrapL(rot[0]-h[0][1])/dt,(rot[1]-h[0][2])/dt];       // derece / ms
+    const sp=Math.hypot(vel[0],vel[1]),MAX=1.5;
+    if(sp<.03)return;
+    if(sp>MAX){vel[0]*=MAX/sp;vel[1]*=MAX/sp}
+    if(sp>.6)say("Vıııın!");
+    let last=now;
+    const spin=t=>{const d=Math.min(t-last,50);last=t;
+      rot[0]+=vel[0]*d;rot[1]+=vel[1]*d;vel[0]*=Math.pow(.9986,d);vel[1]*=Math.pow(.992,d);gdraw();
+      raf=Math.hypot(vel[0],vel[1])>.004?requestAnimationFrame(spin):0};
+    raf=requestAnimationFrame(spin);
+  }
+  if(o.globe){
+    svg.on("pointerdown.globe",down);
+    window.addEventListener("pointermove",move);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
+    svg.on("wheel.globe",ev=>{if(!globe)return;ev.preventDefault();stop();gk=clampK(gk*Math.exp(-ev.deltaY*.0015));gdraw()});
+  }
+  function setGlobe(on){
+    if(!o.globe||on===globe)return;
+    globe=on;stop();wrap.classList.toggle("space",on);
+    [gl.stars,gl.sphere,gl.grat,shade].forEach(x=>x.attr("display",on?null:"none"));
+    if(on){
+      svg.on(".zoom",null);root.attr("transform",null);k=1;gk=.85;gdraw();animTo(rot,1,500);
+    }else{
+      sh.attr("d",path);lb.attr("x",d=>d.e.c2[0]).attr("y",d=>d.e.c2[1]);mkG.selectAll(".mk").attr("display",null);
+      svg.call(zoom).on("dblclick.zoom",null);svg.call(zoom.transform,d3.zoomIdentity);fix();
+    }
+  }
   return {
-    refresh,box,
+    refresh,box,setGlobe,isGlobe:()=>globe,
+    // Kıta kutusu [batı, güney, doğu, kuzey]
+    boxLL(b){
+      if(globe){const c=[(b[0]+b[2])/2,(b[1]+b[3])/2],a=Math.max((b[2]-b[0])*Math.cos(c[1]*Math.PI/180),b[3]-b[1])/2*Math.PI/180;animTo([-c[0],-c[1]],kFor(a));return}
+      const p=o.proj([b[0],b[3]]),q=o.proj([b[2],b[1]]);box(p[0],p[1],q[0],q[1]);
+    },
     zoomTo(f){
+      if(globe)return lookAt([f.e.f||f],.15);
       const b=path.bounds(f);
       if(b[1][0]-b[0][0]>W*.6){const c=f.e.c2;box(c[0]-60,c[1]-35,c[0]+60,c[1]+35)}else box(b[0][0],b[0][1],b[1][0],b[1][1]);
     },
-    zoomFeats(fs){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;fs.forEach(f=>{const b=path.bounds(mainPoly(f)||f);x0=Math.min(x0,b[0][0]);y0=Math.min(y0,b[0][1]);x1=Math.max(x1,b[1][0]);y1=Math.max(y1,b[1][1])});box(x0,y0,x1,y1)},
-    zoomPad(f,p){const b=path.bounds(mainPoly(f)||f),m=Math.max(b[1][0]-b[0][0],b[1][1]-b[0][1])*p;box(b[0][0]-m,b[0][1]-m,b[1][0]+m,b[1][1]+m)},
+    zoomFeats(fs){if(globe)return lookAt(fs,.1);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;fs.forEach(f=>{const b=path.bounds(mainPoly(f)||f);x0=Math.min(x0,b[0][0]);y0=Math.min(y0,b[0][1]);x1=Math.max(x1,b[1][0]);y1=Math.max(y1,b[1][1])});box(x0,y0,x1,y1)},
+    zoomPad(f,p){if(globe)return lookAt([f],p*2);const b=path.bounds(mainPoly(f)||f),m=Math.max(b[1][0]-b[0][0],b[1][1]-b[0][1])*p;box(b[0][0]-m,b[0][1]-m,b[1][0]+m,b[1][1]+m)},
     cls(keys,c){const s=new Set(keys||[]);sh.classed(c,d=>s.has(d.e.key))},
-    reset(){svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity)},
-    by(m){svg.transition().duration(300).call(zoom.scaleBy,m)},
+    reset(){if(globe)return animTo(rot,1,600);svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity)},
+    by(m){if(globe)return animTo(rot,clampK(gk*m),300);svg.transition().duration(300).call(zoom.scaleBy,m)},
     select(key){sh.classed("sel",d=>d.e.key===key);sh.filter(d=>d.e.key===key).raise()},
     flash(key,cls,ms){const s=sh.filter(d=>d.e.key===key);s.classed(cls,true);setTimeout(()=>s.classed(cls,false),ms)}
   };
@@ -336,7 +453,7 @@ function createMap(o){
 
 const wproj=d3.geoNaturalEarth1().fitSize([W,H],{type:"Sphere"});
 const tproj=d3.geoMercator().fitExtent([[20,50],[W-20,H-30]],TRG);
-const WM=createMap({svg:"#sw",kind:"w",feats:wf,proj:wproj,onPick:k=>pick("w",k),base:d=>CONT[d.e.c][1],lblMin:34});
+const WM=createMap({svg:"#sw",kind:"w",globe:true,feats:wf,proj:wproj,onPick:k=>pick("w",k),base:d=>CONT[d.e.c][1],lblMin:34});
 const TM=createMap({svg:"#st",kind:"t",feats:tf,proj:tproj,onPick:k=>pick("t",k),base:d=>(REG[d.e.r]||REG.I)[1],lblMin:24,maxK:30});
 const K={
   w:{map:WM,feats:wf,by:wByKey,panel:document.getElementById("p-w"),one:"ülke",ph:"🔎 Ülke ara..."},
@@ -368,7 +485,7 @@ function welcome(kind){
   const name=S.p.name?esc(S.p.name):"Kaşif";
   if(kind==="w")return `<h2>Merhaba ${name}! 👋</h2><p>Haritada bir ülkeye dokun, onu tanı ve gittiğin yerleri işaretle!</p>
    <div class="games"><b>🎮 Oyunlar</b><button class="btn p" data-g="find">🎯 Ülkeyi Bul</button><button class="btn v" data-g="flag">🚩 Bayrak Bilmece</button><button class="btn g" data-g="nb">🤝 Komşusunu Bul</button><button class="btn b" data-g="big">⚖️ Hangisi Büyük?</button></div>
-   <p class="small">İki parmakla yakınlaştırabilir, sürükleyerek gezebilirsin.</p>`;
+   <p class="small">İki parmakla yakınlaştırabilir, sürükleyerek gezebilirsin. 🌐 Küre düğmesine bas, dünyayı parmağınla çevir; hızlı çevirirsen fır döner!</p>`;
   return `<h2>Türkiye'yi Keşfet! 🇹🇷</h2><p>81 ilimiz ve 7 bölgemiz var. Gittiğin illere dokunup işaretle!</p>
    <div class="fact">📍 Gezdiğin il: <b>${vc("t").length}/81</b></div>
    <div class="games"><b>🎮 Oyunlar</b><button class="btn p" data-g="find">🎯 İli Bul</button><button class="btn b" data-g="plate">🚗 Plaka Oyunu</button></div>`;
@@ -483,7 +600,7 @@ function drawQuiz(msg){
   P.querySelector(".qc").onchange=ev=>{
     q.cont=ev.target.value;const M=K[q.kind].map;
     if(q.cont==="all")M.reset();
-    else if(q.kind==="w"){const b=BOX[q.cont],a=wproj([b[0],b[3]]),c=wproj([b[2],b[1]]);M.box(a[0],a[1],c[0],c[1])}
+    else if(q.kind==="w")M.boxLL(BOX[q.cont]);
     else M.zoomFeats(tf.filter(f=>f.e.r===q.cont));
     q.last=null;nextQ();
   };
@@ -614,14 +731,19 @@ window.goBack=function(){
 };
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>go(b.dataset.v));
 document.getElementById("chips-w").innerHTML=Object.keys(CONT).filter(k=>k!=="X").map(k=>`<button data-c="${k}" style="border-bottom:4px solid ${CONT[k][1]}">${CONT[k][2]} ${CONT[k][0]}</button>`).join("");
-document.querySelectorAll("#chips-w button").forEach(b=>b.onclick=()=>{const bb=BOX[b.dataset.c],a=wproj([bb[0],bb[3]]),c=wproj([bb[2],bb[1]]);WM.box(a[0],a[1],c[0],c[1])});
+document.querySelectorAll("#chips-w button").forEach(b=>b.onclick=()=>WM.boxLL(BOX[b.dataset.c]));
 document.getElementById("chips-t").innerHTML=Object.keys(REG).map(r=>`<button data-r="${r}" style="border-bottom:4px solid ${REG[r][1]}">${REG[r][2]} ${REG[r][0]}</button>`).join("");
 document.querySelectorAll("#chips-t button").forEach(b=>b.onclick=()=>TM.zoomFeats(tf.filter(f=>f.e.r===b.dataset.r)));
 document.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{const z=b.dataset.z,M=z[0]==="w"?WM:TM,o=z[1];if(o==="+")M.by(1.7);else if(o==="-")M.by(1/1.7);else M.reset()});
 // Sonradan eklenen her metindeki emojiyi Twemoji resmine çevir
 new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(emojify)}).observe(document.body,{childList:true,subtree:true});
 emojify(document.body);
+// Küre / düz harita geçişi (tercih bu cihazda hatırlanır)
+const gbtn=document.getElementById("gbtn");
+function setGlobe(on){WM.setGlobe(on);gbtn.textContent=on?"🗺️ Harita":"🌐 Küre";try{localStorage.setItem("atlas-globe",on?"1":"")}catch(e){}if(on&&sel.w)WM.zoomTo(wByKey[sel.w].f)}
+gbtn.onclick=()=>setGlobe(!WM.isGlobe());
 WM.refresh();TM.refresh();renderInfo("w");renderInfo("t");updTop();
+try{if(localStorage.getItem("atlas-globe"))setGlobe(true)}catch(e){}
 </script>
 </body>
 </html>
