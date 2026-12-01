@@ -3,7 +3,7 @@
 İlkokul (1-4. sınıf) öğrencisi için tüm dersleri tek uygulamada toplayan eğitim uygulaması.
 İnternetsiz çalışır; reklam, üyelik ve veri toplama yoktur. İlerleme yalnızca cihazda saklanır.
 
-- **Android:** `Homework_vX.Y.Z.apk` (Google Drive "Claude Apk" klasörü)
+- **Android:** imzalı APK `apk/` klasöründedir (her sürümde yalnızca son sürüm tutulur): https://github.com/Celal84/Okul/tree/main/apk
 - **iPhone / web:** GitHub Pages adresi Safari'de açılır → Paylaş → *Ana Ekrana Ekle* ile uygulama gibi kullanılır.
 
 ## İçerik
