@@ -123,6 +123,7 @@ const ust = () => {
   if (a === 'k') return c ? '#/k/' + b : '#/d/' + KONU[b].ders;
   if (a === 'q') return O && O.geri ? O.geri : '#/';
   if (a === 'b' && b) return '#/b';
+  if (a === 'o' && b) return '#/o';
   return '#/';
 };
 window.__hwBack = () => { const u = ust(); if (!u) return 'exit'; sus(); git(u); return ''; };
@@ -149,11 +150,13 @@ function ciz() {
   else if (a === 'ayar') html = ayarSayfa();
   else if (a === 'gorev') html = gorevSayfa();
   else if (a === 'b') html = bulmacaSayfa(b);
+  else if (a === 'o') html = miniSayfa(b);
   else if (a === 'odul') html = odulSayfa();
   else if (a === 'veli') html = veliSayfa();
   else return git('#/');
   document.body.classList.add('full');
   $('#app').innerHTML = html;
+  if (a === 'o' && MTUR[b] && MSONRA[b] && !M.bitti) MSONRA[b]();
   sekmeler(a || '');
   window.scrollTo(0, 0);
 }
