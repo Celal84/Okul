@@ -101,10 +101,10 @@ function planGit(a) {
 }
 ACT.planIleri = () => { const a = planAdimlar().find(x => !x.ok); if (a) planGit(a); else { gorevden = false; git('#/'); } };
 ACT.planAdim = v => { const a = planAdimlar().find(x => x.key === v); if (a) planGit(a); };
-const planDugme = () => { const a = planAdimlar().find(x => !x.ok); return a ? `<button class="btn big" data-act="planIleri">Sıradaki adım: ${a.e} ${a.ad} →</button>` : '<button class="btn big" style="background:var(--ok)" data-act="planIleri">🎉 Plan bitti! Ana sayfaya dön</button>'; };
+const planDugme = () => { const a = planAdimlar().find(x => !x.ok); return a ? `<button class="btn big" data-act="planIleri">Sıradaki adım: ${a.e} ${a.ad} →</button>` : '<button class="btn big" style="background:var(--ok)" data-act="planIleri">🎉 Görevler bitti! Ana sayfaya dön</button>'; };
 
 const HAFTALIK = [
-  { id: 'plan', e: '📅', ad: '5 gün planını bitir', v: h => [h.p, 5] },
+  { id: 'plan', e: '📅', ad: '5 gün günlük görevlerini bitir', v: h => [h.p, 5] },
   { id: 'soru', e: '✏️', ad: '100 soru çöz', v: h => [h.n, 100] },
   { id: 'yildiz', e: '⭐', ad: '3 yeni konuda yıldız kazan', v: h => [h.y, 3] },
   { id: 'ders', e: '📚', ad: '4 farklı ders çalış', v: h => [Object.keys(h.ders).length, 4] },
@@ -115,7 +115,7 @@ function gorevKontrol() {
   if (g.hd !== haftaBasi()) { g.hd = haftaBasi(); g.h = {}; }
   g.h = g.h || {};
   as.forEach(a => { if (a.ok && !p.od[a.key]) { p.od[a.key] = 1; S.jeton += 10; } });
-  if (as.length && as.every(a => a.ok) && !p.bitti) { p.bitti = 1; l.p = 1; S.jeton += 50; seriGuncelle(); kutla('🎉 Bugünkü planın bitti!  +50 🪙'); }
+  if (as.length && as.every(a => a.ok) && !p.bitti) { p.bitti = 1; l.p = 1; S.jeton += 50; seriGuncelle(); kutla('🎉 Günlük görevlerin bitti!  +50 🪙'); }
   const oyDk = Math.min(20, Math.floor((l.oy || 0) / 60)); if (oyDk > (l.oyo || 0)) { S.jeton += oyDk - (l.oyo || 0); l.oyo = oyDk; }
   const hd = hDurum();
   hd.forEach(x => { if (x.ok && !g.h[x.id]) { g.h[x.id] = 1; S.jeton += 100; kutla(`Haftalık görev tamam: ${x.ad}  +100 🪙`); } });
@@ -165,27 +165,34 @@ function mufredat(d) {
   return { ks, bekl, biten, fark: biten - bekl, okul: ks[Math.min(ks.length - 1, bekl)], sira: ks.find(k => yildizSay(k.id) === 0) };
 }
 
-/* ---------- ana sayfa: bugünkü plan + serbest zaman ---------- */
-const planSatir = a => `<button class="gv ${a.ok ? 'ok' : ''}" data-act="planAdim" data-v="${a.key}"><i>${a.ok ? '✓' : a.e}</i><span class="sp"><b>${a.ad}</b><small>${esc(a.alt)}</small></span><em>${a.ok ? '+10 🪙' : '›'}</em></button>`;
+/* ---------- ana sayfa: günlük görevler yol haritası + üç bölüm ---------- */
+function yolHaritasi(as) {
+  const si = as.findIndex(a => !a.ok);
+  return `<div class="yolh">${as.map((a, i) => `<span class="${a.ok ? 'ok' : i === si ? 'on' : ''}">${a.ok ? '✓' : a.e}</span>`).join('<i></i>')}<i></i><span class="${si < 0 ? 'ok' : ''}">🏁</span></div>`;
+}
 function evim() {
   gorevKontrol(); save(); gorevden = false;
-  const as = planAdimlar(), biten = as.filter(a => a.ok).length, sira = as.find(a => !a.ok), bitti = !sira;
-  const soz = bitti ? 'Bugünlük ödevin bitti. Şimdi canın ne isterse onu yap!' : biten ? `Harika gidiyorsun! ${as.length - biten} adım kaldı.` : `Bugün ${as.length} adımın var. Hazırsan başlayalım!`;
-  const oy = APPS.filter(a => !a.s || a.s.includes(S.sinif));
+  const as = planAdimlar(), biten = as.filter(a => a.ok).length, si = as.findIndex(a => !a.ok), sira = as[si], sonra = as[si + 1], bitti = si < 0, kalan = as.length - biten;
+  const soz = bitti ? 'Bugünlük görevlerin bitti. Şimdi canın ne isterse onu yap!' : biten ? `Harika gidiyorsun! ${kalan} adım kaldı.` : 'Günlük görevlerin hazır. Başlayalım mı?';
+  const dn = dersler(S.sinif), dBiten = dn.reduce((t, d) => t + mufredat(d).biten, 0), dTop = dn.reduce((t, d) => t + mufredat(d).ks.length, 0);
   return `<div class="top"><button class="av zipla" data-go="#/odul">${S.av}</button><div class="sp"><h1>Merhaba ${esc(S.ad)}!</h1><div class="mut sm">${S.sinif}. sınıf · Seviye ${seviye()} ${unvan()}</div></div><button class="ib" data-go="#/ayar" aria-label="Ayarlar">⚙️</button></div>
   <div class="chips"><button class="chip" data-go="#/karne">🔥 ${seriSimdi()} gün</button><button class="chip" data-go="#/odul">🪙 ${S.jeton}</button><button class="chip" data-go="#/odul">🏅 ${Object.keys(S.rozet).length}/${ROZET.length}</button></div>
   <div class="balon"><span>${S.av}</span><p>${soz}</p></div>
-  <div class="hero plan ${bitti ? 'bitti' : ''}"><div class="row"><h2 class="sp">${bitti ? '🎉 Bugünkü planın bitti!' : '📋 Bugünkü Planın'}</h2><b>${biten}/${as.length}</b></div><div class="bar"><i style="width:${as.length ? biten / as.length * 100 : 100}%"></i></div>
-  ${as.map(planSatir).join('')}
-  ${bitti ? '<p class="sm" style="margin-top:10px;opacity:.95">Yarın yeni planın hazır olacak. Aşağıdan bulmaca çözebilir, oyun oynayabilir ya da fazladan konu çalışıp ekstra ödül kazanabilirsin.</p>' : `<button class="btn big" style="background:#fff;color:var(--pri);margin-top:14px" data-act="planIleri">${biten ? 'Devam et' : 'Başla'}: ${sira.e} ${sira.ad} →</button>`}
-  <button class="sm hafta" data-go="#/gorev">Haftalık görevler ›</button></div>
-  <p class="lead" style="margin-top:20px">${bitti ? 'Serbest zaman' : 'Planından sonra: serbest zaman'} <span class="mut sm" style="font-weight:600">· ekstra ödül</span></p>
-  <button class="card cta mini" data-go="#/o"><span class="em">🎮</span><span class="sp"><b>Mini Oyunlar</b><span class="mut sm">Zor konular için animasyonlu oyunlar · +5-9 🪙</span></span><span>›</span></button>
-  <button class="card cta bulm" data-go="#/b"><span class="em">🧩</span><span class="sp"><b>Bulmacalar</b><span class="mut sm">Her bulmaca +5 / +10 🪙</span></span><span>›</span></button>
-  <div class="sec">Oyunlar · oynadığın her dakika +1 🪙</div><div class="games" style="--c:var(--pri)">${oy.map(a => `<button class="game" data-act="app" data-v="${a.id}"><span class="em">${a.e}</span><b>${a.ad}</b><span class="mut sm">${a.ac}</span></button>`).join('')}</div>
-  <div class="sec">Dersler · istediğin konuyu fazladan çalış</div>
-  <div class="grid">${dersler(S.sinif).map((d, i) => { const m = mufredat(d); return `<button class="tile gir" style="--c:${DERS[d].r};animation-delay:${i * 45}ms" data-go="#/d/${d}"><span class="em">${DERS[d].e}</span><b>${DERS[d].ad}</b><span class="sm">${m.biten}/${m.ks.length} konu</span><div class="bar"><i style="width:${m.biten / m.ks.length * 100}%"></i></div></button>`; }).join('')}</div>
+  <div class="hero plan ${bitti ? 'bitti' : ''}"><div class="row"><h2 class="sp">${bitti ? '🎉 Günlük görevler bitti!' : '🎯 Günlük Görevler'}</h2><b>${biten}/${as.length}</b></div>
+  ${yolHaritasi(as)}
+  ${bitti ? '<p style="margin-top:12px;font-weight:600">Yarın yeni görevlerin hazır olacak. Şimdi serbest zaman: oyun oyna, bulmaca çöz ya da fazladan ders çalış!</p>' : `<div class="simdi"><small>${biten ? 'Şimdi sıra' : 'İlk adım'} · ${si + 1}. adım</small><b>${sira.e} ${sira.ad}</b><span>${esc(sira.alt)}</span></div>
+  <div class="sm kalan">${sonra ? 'Sonra: ' + sonra.e + ' ' + sonra.ad + ' · ' : ''}Kalan ${kalan} adım · yaklaşık ${kalan * 3} dk</div>
+  <button class="btn big" style="background:#fff;color:var(--pri);margin-top:12px" data-act="planIleri">${biten ? 'Devam et' : 'Başla'} →</button>`}
+  <button class="sm hafta" data-go="#/gorev">Tüm adımlar ve haftalık görevler ›</button></div>
+  <button class="buyuk dersb" data-go="#/dersler"><span class="em">📚</span><span class="sp"><b>Dersler</b><small>${dn.length} ders · ${dBiten}/${dTop} konu tamamlandı</small></span><span>›</span></button>
+  <div class="ikili"><button class="buyuk oyunb" data-go="#/o"><span class="em">🎮</span><b>Oyunlar</b><small>${Object.keys(MTUR).length + oyunHepsi().length} eğitici oyun</small></button><button class="buyuk bulb" data-go="#/b"><span class="em">🧩</span><b>Bulmacalar</b><small>${Object.keys(BTUR).length} bulmaca türü</small></button></div>
   <div class="alt"><button data-go="#/odul"><span>🏆</span>Ödüllerim</button><button data-go="#/karne"><span>📊</span>Karnem</button><button data-go="#/veli"><span>👨‍👩‍👧</span>Veli</button></div>`;
+}
+const oyunHepsi = () => APPS.filter(a => !a.s || a.s.includes(S.sinif));
+function derslerSayfa() {
+  return `${baslik('📚 Dersler')}<p class="lead">Hangi dersi çalışalım?</p>
+  <div class="grid">${dersler(S.sinif).map((d, i) => { const m = mufredat(d); return `<button class="tile gir" style="--c:${DERS[d].r};animation-delay:${i * 45}ms" data-go="#/d/${d}"><span class="em">${DERS[d].e}</span><b>${DERS[d].ad}</b><span class="sm">${m.biten}/${m.ks.length} konu</span><div class="bar"><i style="width:${m.biten / m.ks.length * 100}%"></i></div></button>`; }).join('')}</div>
+  <p class="mut sm" style="text-align:center;margin-top:14px">Günlük görevlerin dışında çalıştığın her adım +5 🪙 kazandırır.</p>`;
 }
 
 /* ---------- ders sayfası: müfredat yolu ---------- */
@@ -193,7 +200,7 @@ function dersSayfa(d) {
   const D = DERS[d], ps = paketler(S.sinif, d), apps = oyunlar(d);
   if (!ps.length) return baslik(D.ad) + `<div class="card">Bu ders ${S.sinif}. sınıfta yok.</div>`;
   const m = mufredat(d); let no = 0;
-  return `<div style="--c:${D.r}">${baslik(D.e + ' ' + D.ad)}${adim(1)}
+  return `<div style="--c:${D.r}">${baslik(D.e + ' ' + D.ad, '#/dersler')}${adim(1)}
   <div class="card yol"><div class="row"><b class="sp">Müfredat yolun</b><b>${m.biten}/${m.ks.length} konu</b></div><div class="bar"><i style="width:${m.biten / m.ks.length * 100}%"></i><u style="left:${m.bekl / m.ks.length * 100}%"></u></div>
   <div class="mut sm">📍 Okulda şu sıralar: <b>${esc(m.okul.ad)}</b></div>${m.sira ? `<button class="btn sm" style="background:${D.r};margin-top:10px;width:100%" data-go="#/k/${m.sira.id}">Sıradaki konu: ${esc(m.sira.ad)} →</button>` : '<div class="sm" style="margin-top:6px">🎓 Bu dersin tüm konularını tamamladın!</div>'}</div>
   ${apps.length ? `<div class="games">${apps.map(a => `<button class="game" data-act="app" data-v="${a.id}"><span class="em">${a.e}</span><b>${a.ad}</b><span class="mut sm">${a.ac}</span></button>`).join('')}</div>` : ''}
@@ -207,9 +214,9 @@ const gorevKart = (x, odul, dugme) => `<div class="gk ${x.ok ? 'ok' : ''}"><i>${
 function gorevSayfa() {
   gorevKontrol(); save(); gorevden = false;
   const as = planAdimlar(), biten = as.filter(a => a.ok).length;
-  return `${baslik('🎁 Plan ve Görevler')}
-  <div class="hero" style="margin-bottom:6px"><div class="row"><h2 class="sp">Bugünkü plan ${biten}/${as.length}</h2><b>🪙 ${S.jeton}</b></div><div class="bar"><i style="width:${as.length ? biten / as.length * 100 : 100}%"></i></div><div style="margin-top:12px">${planDugme().replace('class="btn big"', 'class="btn" style="background:#fff;color:var(--pri)"')}</div></div>
-  <div class="sec">Bugün · her adım 10 🪙, plan bitince +50 🪙</div>${as.map(a => gorevKart(a, 10, 1)).join('')}
+  return `${baslik('🎯 Günlük Görevler')}
+  <div class="hero" style="margin-bottom:6px"><div class="row"><h2 class="sp">Bugün ${biten}/${as.length} adım</h2><b>🪙 ${S.jeton}</b></div><div class="bar"><i style="width:${as.length ? biten / as.length * 100 : 100}%"></i></div><div style="margin-top:12px">${planDugme().replace('class="btn big"', 'class="btn" style="background:#fff;color:var(--pri)"')}</div></div>
+  <div class="sec">Bugün · her adım 10 🪙, hepsi bitince +50 🪙</div>${as.map(a => gorevKart(a, 10, 1)).join('')}
   <div class="sec">Bu hafta · her görev 100 🪙, hepsi +200 🪙</div>${hDurum().map(x => gorevKart(x, 100)).join('')}
   <div class="sec">Ekstra ödüller</div><div class="card mut sm">Planın dışında yaptıkların da ödül kazandırır: bulmaca +5 / +10 🪙, oyunlarda her dakika +1 🪙 (günde en çok 20), fazladan konu çalışınca adım başına +5 🪙 ve test yıldızları.</div>`;
 }

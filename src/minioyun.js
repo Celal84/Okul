@@ -35,9 +35,14 @@ function miniSayfa(tur) {
   S.mini = S.mini || {};
   if (!MTUR[tur]) {
     M = {};
-    return `${baslik('🎮 Mini Oyunlar')}<p class="lead">${S.sinif}. sınıfın zor konuları için oyunlar</p>
-    ${Object.keys(MTUR).map((t, i) => { const T = MTUR[t], y = S.mini[t + S.sinif] || 0; return `<button class="mo gir" style="--c:${T.r};animation-delay:${i * 60}ms" data-go="#/o/${t}"><span class="em">${T.e}</span><span class="sp"><b>${T.ad}</b><span class="sm">${T.konu[mSinif() - 1]}</span></span>${y ? yildiz(y) : '<span class="yeni">Yeni</span>'}</button>`; }).join('')}
-    <p class="mut sm" style="text-align:center;margin-top:14px">Her oyun 8 tur. Oyun bitince yıldızına göre 5-9 🪙 kazanırsın.</p>`;
+    const kart = (t, k) => { const T = MTUR[t], y = S.mini[t + S.sinif] || 0; return `<button class="mo gir" style="--c:${T.r};animation-delay:${k * 50}ms" data-go="#/o/${t}"><span class="em">${T.e}</span><span class="sp"><b>${T.ad}</b><span class="sm">${T.konu[mSinif() - 1]}</span></span>${y ? yildiz(y) : '<span class="yeni">Yeni</span>'}</button>`; };
+    const ts = Object.keys(MTUR), grup = d => ts.filter(t => MTUR[t].d === d);
+    return `${baslik('🎮 Oyunlar')}<p class="lead">Oyna, eğlen, öğren!</p>
+    <div class="sec">Matematik oyunları</div>${grup('matematik').map(kart).join('')}
+    <div class="sec">Türkçe oyunları</div>${grup('turkce').map(kart).join('')}
+    <div class="sec">Dikkat ve hafıza</div>${ts.filter(t => !MTUR[t].d).map(kart).join('')}
+    <div class="sec">Büyük oyunlar · her dakika +1 🪙</div><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${oyunHepsi().map(appKart).join('')}</div>
+    <p class="mut sm" style="text-align:center;margin-top:14px">Kısa oyunlar 8 tur sürer; yıldızına göre 5-9 🪙 kazanırsın.</p>`;
   }
   if (M.tur !== tur || M.bitti) mYeni(tur);
   return mGoster();
@@ -58,7 +63,7 @@ function mYanlis() { M.hata++; bip(false); titre(50); }
 function mBitti() {
   M.bitti = 1; M.yildiz = M.hata <= 1 ? 3 : M.hata <= 4 ? 2 : 1;
   S.mini = S.mini || {}; const k = M.tur + S.sinif; S.mini[k] = Math.max(S.mini[k] || 0, M.yildiz); S.miniN = (S.miniN || 0) + 1;
-  S.jeton += 3 + M.yildiz * 2; S.xp += 10; const l = bugun(); l.m = (l.m || 0) + 1; (l.ders || (l.ders = {}))[MTUR[M.tur].d] = 1;
+  S.jeton += 3 + M.yildiz * 2; S.xp += 10; const l = bugun(); l.m = (l.m || 0) + 1; if (MTUR[M.tur].d) (l.ders || (l.ders = {}))[MTUR[M.tur].d] = 1;
   seriGuncelle(); konfeti(); fanfar(); gorevKontrol(); save(); mCiz();
 }
 const MKUR = {}, MCIZ = {}, MSONRA = {};
@@ -148,5 +153,68 @@ function sepetSonuc(sec) {
   else { mYanlis(); bs[d].classList.add('ok'); if (sec >= 0) bs[sec].classList.add('no'); o.classList.add('yanlis'); toast('Doğrusu: ' + M.set.s[d]); M.kilit = true; const tur = M.tur; clearTimeout(M.zaman); setTimeout(() => { if (M.tur !== tur) return; M.i++; M.kilit = false; if (M.i >= M.n) return mBitti(); MKUR.sepet(); mCiz(); }, 1500); }
 }
 ACT.sepet = v => { if (!M.kilit) sepetSonuc(+v); };
+
+/* ---------- 6. hece treni ---------- */
+MTUR.tren = { e: '🚂', ad: 'Hece Treni', d: 'turkce', r: '#0d9488', konu: ['İki heceli kelimeler', 'Üç heceli kelimeler', 'Dört heceli kelimeler', 'Beş heceli kelimeler'] };
+const HECE = {
+  1: [['ka', 'lem'], ['ma', 'sa'], ['ki', 'tap'], ['o', 'kul'], ['an', 'ne'], ['e', 'rik'], ['çi', 'çek'], ['ke', 'di'], ['ba', 'lık'], ['ar', 'mut'], ['ku', 'zu'], ['a', 'rı'], ['el', 'ma'], ['ta', 'vuk']],
+  2: [['a', 'ra', 'ba'], ['ke', 'le', 'bek'], ['ço', 'cuk', 'lar'], ['öğ', 'ret', 'men'], ['pen', 'ce', 're'], ['bi', 'sik', 'let'], ['do', 'ma', 'tes'], ['ka', 'rın', 'ca'], ['öğ', 'ren', 'ci'], ['por', 'ta', 'kal'], ['ki', 'tap', 'lık'], ['o', 'yun', 'cak']],
+  3: [['te', 'le', 'viz', 'yon'], ['kü', 'tüp', 'ha', 'ne'], ['he', 'li', 'kop', 'ter'], ['ar', 'ka', 'daş', 'lık'], ['bil', 'gi', 'sa', 'yar'], ['ka', 'lem', 'tı', 'raş'], ['öğ', 'ren', 'ci', 'ler'], ['ke', 'le', 'bek', 'ler'], ['o', 'yun', 'cak', 'lar'], ['ma', 'te', 'ma', 'tik'], ['don', 'dur', 'ma', 'cı']],
+  4: [['ça', 'lış', 'kan', 'lı', 'ğı'], ['cum', 'hu', 'ri', 'ye', 'ti'], ['ki', 'tap', 'lık', 'la', 'rı'], ['ar', 'ka', 'daş', 'la', 'rım'], ['öğ', 'ret', 'men', 'le', 'ri'], ['bil', 'gi', 'sa', 'yar', 'lar'], ['he', 'ye', 'can', 'lan', 'dık'], ['kü', 'tüp', 'ha', 'ne', 'ler'], ['te', 'le', 'viz', 'yon', 'lar'], ['ka', 'lem', 'tı', 'raş', 'lar']],
+};
+MKUR.tren = () => {
+  if (!M.sira) M.sira = shuffle(HECE[M.s]).slice(0, M.n);
+  const h = M.sira[M.i]; let k; do { k = shuffle(h.map((x, i) => ({ x, i }))); } while (k.map(y => y.x).join('') === h.join(''));
+  M.kelime = h.join(''); M.hece = h; M.havuz = k; M.dizi = []; M.yanlisN = 0;
+};
+MCIZ.tren = () => `<div class="msoru kucuk">Heceleri sıraya diz, kelimeyi bul!</div><div class="ray"><div id="tren" class="tren"><span class="loko">🚂</span>${M.hece.map((_, i) => `<button class="vagon ${M.dizi[i] ? 'dolu' : ''}" data-act="trenGeri" data-v="${i}">${M.dizi[i] ? buyuk(M.dizi[i].x) : ''}</button>`).join('')}</div></div>
+  <div class="bharf hece">${M.havuz.map(y => `<button data-act="trenEkle" data-v="${y.i}" ${M.dizi.includes(y) ? 'disabled' : ''}>${buyuk(y.x)}</button>`).join('')}</div><p class="mut sm" style="text-align:center;margin-top:14px">${M.hece.length} heceli bir kelime. Vagona dokunarak heceyi geri alabilirsin.</p>`;
+ACT.trenEkle = v => {
+  if (M.kilit) return; const y = M.havuz.find(z => z.i === +v); if (!y || M.dizi.includes(y)) return;
+  M.dizi.push(y); mCiz(); if (M.dizi.length < M.hece.length) return;
+  if (M.dizi.map(z => z.x).join('') === M.kelime) { $('#tren').classList.add('git'); return mDogru(1500); }
+  mYanlis(); M.yanlisN++; toast(M.yanlisN > 1 ? 'İpucu: "' + buyuk(M.hece[0]) + '" ile başlıyor' : 'Olmadı, tekrar dene'); M.kilit = true; const i = M.i; setTimeout(() => { if (M.tur === 'tren' && M.i === i) { M.dizi = []; M.kilit = false; mCiz(); } }, 700);
+};
+ACT.trenGeri = v => { if (!M.kilit) { M.dizi.splice(+v); mCiz(); } };
+
+/* ---------- 7. kumbara ---------- */
+MTUR.kumbara = { e: '🐷', ad: 'Kumbara', d: 'matematik', r: '#db2777', konu: ['Paralarımız: 20 TL\'ye kadar', 'Paralarımız: 100 TL\'ye kadar', 'Lira ve kuruş', 'Para üstü hesaplama'] };
+const paraYaz = k => k < 100 ? k + ' kr' : Math.floor(k / 100) + ' TL' + (k % 100 ? ' ' + k % 100 + ' kr' : '');
+MKUR.kumbara = () => {
+  const s = M.s; let para, hedef, soru;
+  if (s === 1) { para = [100, 500, 1000]; hedef = R(3, 20) * 100; }
+  else if (s === 2) { para = [500, 1000, 2000, 5000]; hedef = R(3, 19) * 500; }
+  else if (s === 3) { para = [25, 50, 100, 500]; hedef = R(5, 51) * 25; if (hedef % 100 === 0) hedef += 25; }
+  else { para = [100, 500, 1000, 2000]; const v = pick([5000, 10000]), f = R(11, v / 100 - 3) * 100; hedef = v - f; soru = `${paraYaz(f)} tutan oyuncak için ${paraYaz(v)} verdin. <b>Para üstünü</b> kumbaraya at.`; }
+  M.para = para; M.hedef = hedef; M.top = 0; M.soru = soru || `Kumbaraya tam <b>${paraYaz(hedef)}</b> at.`;
+};
+MCIZ.kumbara = () => `<div class="msoru kucuk">${M.soru}</div><div class="kumbara"><span id="domuz" class="domuz">🐷</span><b id="ktop">${paraYaz(M.top).replace(/^0 kr$/, 'Boş')}</b></div>
+  <div class="paralar">${M.para.map(v => `<button class="${v >= 500 ? 'kagit' : ''}" data-act="paraAt" data-v="${v}">${paraYaz(v)}</button>`).join('')}</div><button class="btn ghost" style="margin-top:14px" data-act="paraBosalt">Kumbarayı boşalt</button>`;
+function kumbaraGuncelle() { const d = $('#domuz'); $('#ktop').textContent = M.top ? paraYaz(M.top) : 'Boş'; d.classList.remove('hop2'); void d.offsetWidth; d.classList.add('hop2'); }
+ACT.paraAt = (v, b) => {
+  if (M.kilit) return; M.top += +v;
+  const u = document.createElement('i'); u.className = 'ucan'; u.textContent = '🪙'; b.appendChild(u); setTimeout(() => u.remove(), 600);
+  kumbaraGuncelle();
+  if (M.top === M.hedef) return mDogru(1100);
+  if (M.top > M.hedef) { mYanlis(); toast('Fazla oldu! Kumbara boşaltıldı, tekrar dene'); M.top = 0; setTimeout(() => { if (M.tur === 'kumbara' && !M.kilit && $('#ktop')) kumbaraGuncelle(); }, 500); }
+};
+ACT.paraBosalt = () => { if (!M.kilit) { M.top = 0; kumbaraGuncelle(); } };
+
+/* ---------- 8. hafıza dizisi ---------- */
+MTUR.dizi = { e: '🎵', ad: 'Hafıza Dizisi', d: '', r: '#9333ea', konu: ['Sırayı aklında tut (2-5 adım)', 'Sırayı aklında tut (2-5 adım)', 'Sırayı aklında tut (3-6 adım)', 'Sırayı aklında tut (3-6 adım)'] };
+const DPAD = [['🐶', '#ef4444', 392], ['🐱', '#3b82f6', 494], ['🐸', '#22c55e', 587], ['🦊', '#f59e0b', 698]];
+MKUR.dizi = () => { const n = 2 + Math.floor(M.i / 2) + (M.s > 2 ? 1 : 0); M.seq = Array.from({ length: n }, () => R(0, 3)); M.giris = []; M.goster = true; };
+MCIZ.dizi = () => `<div class="msoru kucuk" id="dmsg">Dikkatle izle…</div><div class="pedler">${DPAD.map((d, i) => `<button id="ped${i}" style="--pc:${d[1]}" data-act="dizi" data-v="${i}">${d[0]}</button>`).join('')}</div><p class="mut sm" style="text-align:center;margin-top:14px">${M.seq.length} adımlık sıra. Önce izle, sonra aynı sırayla dokun.</p>`;
+function pedYak(i) { const e = $('#ped' + i); if (!e) return; e.classList.add('yan'); if (S.sv) ton([DPAD[i][2]], 'sine', 0.3, SVOL[S.sv]); setTimeout(() => e.classList.remove('yan'), 380); }
+MSONRA.dizi = () => {
+  const tk = M.tk = (M.tk || 0) + 1, tur = M.i; M.goster = true; M.giris = [];
+  M.seq.forEach((p, k) => setTimeout(() => { if (M.tur === 'dizi' && M.tk === tk && M.i === tur) pedYak(p); }, 700 + k * 650));
+  setTimeout(() => { if (M.tur === 'dizi' && M.tk === tk && M.i === tur) { M.goster = false; const m = $('#dmsg'); if (m) m.textContent = 'Şimdi sen! Aynı sırayla dokun.'; } }, 700 + M.seq.length * 650);
+};
+ACT.dizi = v => {
+  if (M.kilit || M.goster) return; const i = +v; pedYak(i);
+  if (M.seq[M.giris.length] !== i) { mYanlis(); toast('Sıra karıştı, tekrar izle'); const m = $('#dmsg'); if (m) m.textContent = 'Dikkatle izle…'; return MSONRA.dizi(); }
+  M.giris.push(i); if (M.giris.length === M.seq.length) mDogru(900);
+};
 
 ROZET.push({ id: 'mini5', e: '🎮', ad: 'Oyuncu', ac: '5 mini oyun bitir', ok: () => (S.miniN || 0) >= 5 }, { id: 'mini3y', e: '🥇', ad: 'Altın Oyuncu', ac: 'Sınıfının tüm mini oyunlarında 3 yıldız al', ok: () => Object.keys(MTUR).every(t => (S.mini || {})[t + S.sinif] === 3) });

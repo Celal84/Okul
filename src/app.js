@@ -122,6 +122,7 @@ const ust = () => {
   if (!a) return null;
   if (a === 'k') return c ? '#/k/' + b : '#/d/' + KONU[b].ders;
   if (a === 'q') return O && O.geri ? O.geri : '#/';
+  if (a === 'd') return '#/dersler';
   if (a === 'b' && b) return '#/b';
   if (a === 'o' && b) return '#/o';
   return '#/';
@@ -149,6 +150,7 @@ function ciz() {
   else if (a === 'karne') html = karneSayfa();
   else if (a === 'ayar') html = ayarSayfa();
   else if (a === 'gorev') html = gorevSayfa();
+  else if (a === 'dersler') html = derslerSayfa();
   else if (a === 'b') html = bulmacaSayfa(b);
   else if (a === 'o') html = miniSayfa(b);
   else if (a === 'odul') html = odulSayfa();
@@ -204,7 +206,7 @@ function konuSayfa(id) {
   <div class="steps">${adimlar.map(([h, e, t, alt, ok], i) => `<button class="${ok ? 'ok' : i === sira ? 'on' : ''}" data-go="#/k/${id}/${h}"><i>${ok ? '✓' : i + 1}</i><span class="sp"><b>${e} ${t}</b><span class="mut sm">${alt}</span></span></button>`).join('')}
   ${k.uret && GEN[k.uret[0]] ? `<button data-go="#/k/${id}/alis"><i>♾️</i><span class="sp"><b>Sınırsız alıştırma</b><span class="mut sm">Her seferinde yeni sorular</span></span></button>` : ''}</div>
   <button class="btn big" style="background:${D.r}" data-go="#/k/${id}/${hedef}">${etiket} →</button>
-  ${gorevden ? '<button class="btn ghost" style="margin-top:10px" data-go="#/">📋 Bugünkü plana dön</button>' : ''}</div>`;
+  ${gorevden ? '<button class="btn ghost" style="margin-top:10px" data-go="#/">🎯 Günlük görevlere dön</button>' : ''}</div>`;
 }
 
 /* ---------- konu anlatımı ---------- */
