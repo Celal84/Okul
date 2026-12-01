@@ -335,3 +335,47 @@ button.av{font-size:26px}
 .sepetler b{font-size:14.5px;line-height:1.25}
 .sepetler button.ok{background:var(--okbg);box-shadow:inset 0 0 0 2.5px var(--ok)}
 .sepetler button.no{background:var(--nobg);box-shadow:inset 0 0 0 2.5px var(--no)}
+/* --- v1.8: yol haritası, ana düğmeler, yeni oyunlar --- */
+.yolh{display:flex;align-items:center;margin:14px 0 4px}
+.yolh span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:rgba(255,255,255,.22);flex:none;transition:all .3s}
+.yolh i{flex:1;height:4px;background:rgba(255,255,255,.25);min-width:3px}
+.yolh span.ok{background:#22c55e;color:#fff;font-weight:800}
+.yolh span.ok+i{background:#22c55e}
+.yolh span.on{width:42px;height:42px;font-size:22px;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.3);animation:nabiz 1.6s ease-in-out infinite}
+@keyframes nabiz{50%{box-shadow:0 0 0 10px rgba(255,255,255,.12)}}
+.simdi{background:rgba(255,255,255,.16);border-radius:14px;padding:12px 14px;margin-top:12px}
+.simdi small{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.85}
+.simdi b{display:block;font-size:24px;margin:2px 0}
+.simdi span{font-size:14px;opacity:.95}
+.kalan{margin-top:8px;opacity:.92}
+.buyuk{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-radius:20px;padding:18px;color:#fff;margin-top:12px;box-shadow:0 6px 18px rgba(20,25,60,.14)}
+.buyuk .em{font-size:44px;line-height:1}
+.buyuk b{display:block;font-size:21px}
+.buyuk small{font-size:13.5px;opacity:.93}
+.dersb{background:linear-gradient(135deg,#2563eb,#0891b2)}
+.ikili{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ikili .buyuk{flex-direction:column;align-items:flex-start;gap:6px;min-height:138px}
+.oyunb{background:linear-gradient(135deg,#e11d48,#ea580c)}
+.bulb{background:linear-gradient(135deg,#9333ea,#db2777)}
+.buyuk:active{transform:scale(.97)}
+.ray{position:relative;height:150px;border-radius:20px;overflow:hidden;background:linear-gradient(#bae6fd 0 68%,#86efac 68%);margin-bottom:6px}
+.ray::after{content:"";position:absolute;left:0;right:0;top:calc(68% - 3px);height:6px;background:repeating-linear-gradient(90deg,#78716c 0 14px,#a8a29e 14px 22px)}
+.tren{position:absolute;left:4%;bottom:32%;display:flex;align-items:flex-end;gap:4px;transition:transform 1.4s cubic-bezier(.5,0,.9,.6);z-index:1}
+.tren.git{transform:translateX(130vw)}
+.loko{font-size:46px;transform:scaleX(-1);line-height:1}
+.vagon{min-width:50px;height:44px;padding:0 8px;border-radius:9px 9px 4px 4px;background:#fff;box-shadow:inset 0 0 0 2.5px var(--c),0 4px 0 -1px #57534e;font-weight:800;font-size:17px;color:var(--ink)}
+.vagon.dolu{background:var(--c);color:#fff}
+.bharf.hece button{width:auto;min-width:58px;padding:0 14px;background:var(--c)}
+.kumbara{text-align:center;padding:10px 0 4px}
+.domuz{display:inline-block;font-size:96px;line-height:1.1}
+.domuz.hop2{animation:pop2 .35s}
+.kumbara b{display:block;font-size:26px}
+.paralar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.paralar button{position:relative;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fde68a,#f59e0b);font-weight:800;font-size:15px;color:#78350f;box-shadow:inset 0 0 0 3px #d97706,0 4px 0 #b45309}
+.paralar button.kagit{border-radius:12px;width:96px;height:62px;background:linear-gradient(135deg,#bbf7d0,#4ade80);color:#14532d;box-shadow:inset 0 0 0 3px #16a34a,0 4px 0 #15803d}
+.paralar button:active{transform:translateY(3px)}
+.ucan{position:absolute;left:50%;top:0;font-style:normal;font-size:26px;animation:ucan .6s ease-in forwards;pointer-events:none}
+@keyframes ucan{to{transform:translate(-50%,-180px) scale(.4);opacity:0}}
+.pedler{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:360px;margin:8px auto}
+.pedler button{aspect-ratio:1;border-radius:24px;font-size:56px;background:color-mix(in srgb,var(--pc) 45%,#fff);box-shadow:inset 0 -8px 0 rgba(0,0,0,.12);transition:transform .12s,background .12s,box-shadow .12s}
+.pedler button.yan{background:var(--pc);transform:scale(1.08);box-shadow:0 0 0 8px color-mix(in srgb,var(--pc) 35%,transparent)}
