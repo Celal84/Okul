@@ -42,6 +42,7 @@ jobs:
           fi
           bash build.sh
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with: { path: dist/www }
       - name: GitHub sürümü (Homework_vX.Y.Z)
         if: github.ref == 'refs/heads/main' && steps.v.outputs.yeni == '1'
@@ -53,7 +54,7 @@ jobs:
           files=("dist/Homework_v$ver-web.zip"); [ -f "dist/Homework_v$ver.apk" ] && files+=("dist/Homework_v$ver.apk")
           gh release create "Homework_v$ver" "${files[@]}" --title "Homework_v$ver" --generate-notes --target "$GITHUB_SHA"
   web:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: derle
     runs-on: ubuntu-latest
     environment:
