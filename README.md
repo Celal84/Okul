@@ -12,6 +12,7 @@ Din Kültürü (4), İnsan Hakları (4), Trafik Güvenliği (4), Müzik, Görsel
 İçerik MEB öğretim programlarına göre denetlenir (1-3. sınıf: Türkiye Yüzyılı Maarif Modeli; 4. sınıf: 2018 programı).
 
 Her konuda: **Konu Anlatımı** (hafıza ipuçlu) → **Bilgi Kartları** → **Eşleştir** → **Test** → matematikte **Sınırsız Alıştırma**.
+**Düzey belirleme** testiyle bilinen konular atlanır; testlerde soru zorluğu çocuğun başarısına göre uyarlanır. Konu anlatımı **dinle ve izle** oynatıcısıyla (cihazın ücretsiz sesleri, kelime vurgusu, matematikte görsel çözümlü örnek) oynar.
 Yanlış yapılan sorular **Akıllı Tekrar**'a düşer (1-2-4-7-14 gün aralıklı tekrar); çalışılan konular 1-3-7-14-30 gün sonra hatırlatılır.
 Her gün uygulamanın hazırladığı **Bugünkü Plan** (tekrar + müfredatta sıradaki konular) adım adım yönlendirir; haftalık görevler, jeton, rozet, seviye, karakter/tema dükkânı ile ödüllendirme; her derste okul takvimine göre **müfredat yolu**.
 **Veli ekranı** (çarpım sorusuyla açılır): süre, başarı, ders tablosu, zayıf konular, uyarı ve öneriler, süre sınırı, yedek.
@@ -31,7 +32,7 @@ Bir oyunu güncellemek için kaynak deposunda derlenen web çıktısını ilgili
 
 ## Yapı
 - `VERSION` — sürüm numarası (X.Y.Z). Başlıkta, APK adında ve sürüm etiketinde kullanılır.
-- `src/template.html`, `src/style.css`, `src/app.js` — ana uygulama; `src/ekstra.js` — görevler, ödüller, müfredat takibi, veli ekranı, ayarlar; `src/bulmaca.js` — bulmacalar; `src/minioyun.js` — animasyonlu mini oyunlar; `src/basla.js` — açılış
+- `src/template.html`, `src/style.css`, `src/app.js` — ana uygulama; `src/ekstra.js` — görevler, ödüller, müfredat takibi, veli ekranı, ayarlar; `src/seviye.js` — düzey belirleme ve uyarlanan zorluk; `src/anlatim.js` — sesli-görsel anlatım; `src/bulmaca.js` — bulmacalar; `src/minioyun.js` — animasyonlu mini oyunlar; `src/basla.js` — açılış
 - `src/data/<ders>-<sınıf>.js` — ders içerikleri (biçim ve kurallar: `tools/ICERIK.md`)
 - `android/` — birleşik WebView kabuğu (Türkçe/İngilizce seslendirme, ses tanıma, hatırlatma). Paket: `com.celal.homework` — **değiştirmeyin**, kayıtlar silinir.
 - `tools/build.py` — web derlemesi → `dist/www`

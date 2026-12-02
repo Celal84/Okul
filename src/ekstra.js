@@ -1,5 +1,5 @@
 /* Homework v1.2 — görevler, ödüller, müfredat takibi, veli ekranı, ayarlar, ses ve müzik */
-const VARS = { jeton: 0, rozet: {}, gorev: {}, dlog: {}, muzik: false, mv: 2, sv: 2, okuHiz: 2, tit: true, anim: true, hat: { on: false, h: 18 }, tema: 'mor', temalar: ['mor'], avlar: [], limit: 0, yazi: 1, kusursuz: 0, ogr: 0, haftaTam: 0, svGor: 1, planY: 2 };
+const VARS = { jeton: 0, rozet: {}, gorev: {}, dlog: {}, muzik: false, mv: 2, sv: 2, okuHiz: 2, tit: true, anim: true, hat: { on: false, h: 18 }, tema: 'mor', temalar: ['mor'], avlar: [], limit: 0, yazi: 1, kusursuz: 0, ogr: 0, haftaTam: 0, svGor: 1, planY: 2, duzey: {}, dzt: {}, sesAd: '' };
 function varsayilan() { for (const k in VARS) if (S[k] === undefined) S[k] = JSON.parse(JSON.stringify(VARS[k])); if (S.ses === false) { S.sv = 0; S.ses = true; } }
 varsayilan();
 const HIZ = [0, 0.8, 1, 1.2];
@@ -161,8 +161,8 @@ function okulOran() {
   return Math.max(0, Math.min(1, (t - a) / (b - a)));
 }
 function mufredat(d) {
-  const ks = konular(S.sinif, d), bekl = Math.min(ks.length, Math.floor(okulOran() * ks.length)), biten = ks.filter(k => yildizSay(k.id) > 0).length;
-  return { ks, bekl, biten, fark: biten - bekl, okul: ks[Math.min(ks.length - 1, bekl)], sira: ks.find(k => yildizSay(k.id) === 0) };
+  const ks = konular(S.sinif, d), bekl = Math.min(ks.length, Math.floor(okulOran() * ks.length)), biten = ks.filter(k => bilinen(k.id)).length;
+  return { ks, bekl, biten, fark: biten - bekl, okul: ks[Math.min(ks.length - 1, bekl)], sira: ks.find(k => !bilinen(k.id)) };
 }
 
 /* ---------- ana sayfa: günlük görevler yol haritası + üç bölüm ---------- */
@@ -178,6 +178,7 @@ function evim() {
   return `<div class="top"><button class="av zipla" data-go="#/odul">${S.av}</button><div class="sp"><h1>Merhaba ${esc(S.ad)}!</h1><div class="mut sm">${S.sinif}. sınıf · Seviye ${seviye()} ${unvan()}</div></div><button class="ib" data-go="#/ayar" aria-label="Ayarlar">⚙️</button></div>
   <div class="chips"><button class="chip" data-go="#/karne">🔥 ${seriSimdi()} gün</button><button class="chip" data-go="#/odul">🪙 ${S.jeton}</button><button class="chip" data-go="#/odul">🏅 ${Object.keys(S.rozet).length}/${ROZET.length}</button></div>
   <div class="balon"><span>${S.av}</span><p>${soz}</p></div>
+  ${!dzYapildi() && !S.dzGec ? `<div class="card dzk"><span class="em">🧭</span><div class="sp"><b>Önce düzeyini belirleyelim mi?</b><span class="mut sm">Kısa bir testle bildiğin konuları atlayalım.</span><div class="two" style="margin-top:8px"><button class="btn sm" data-go="#/duzey">Teste başla</button><button class="btn sm ghost" data-act="dzGec">Sonra</button></div></div></div>` : ''}
   <div class="hero plan ${bitti ? 'bitti' : ''}"><div class="row"><h2 class="sp">${bitti ? '🎉 Günlük görevler bitti!' : '🎯 Günlük Görevler'}</h2><b>${biten}/${as.length}</b></div>
   ${yolHaritasi(as)}
   ${bitti ? '<p style="margin-top:12px;font-weight:600">Yarın yeni görevlerin hazır olacak. Şimdi serbest zaman: oyun oyna, bulmaca çöz ya da fazladan ders çalış!</p>' : `<div class="simdi"><small>${biten ? 'Şimdi sıra' : 'İlk adım'} · ${si + 1}. adım</small><b>${sira.e} ${sira.ad}</b><span>${esc(sira.alt)}</span></div>
@@ -192,6 +193,7 @@ const oyunHepsi = () => APPS.filter(a => !a.s || a.s.includes(S.sinif));
 function derslerSayfa() {
   return `${baslik('📚 Dersler')}<p class="lead">Hangi dersi çalışalım?</p>
   <div class="grid">${dersler(S.sinif).map((d, i) => { const m = mufredat(d); return `<button class="tile gir" style="--c:${DERS[d].r};animation-delay:${i * 45}ms" data-go="#/d/${d}"><span class="em">${DERS[d].e}</span><b>${DERS[d].ad}</b><span class="sm">${m.biten}/${m.ks.length} konu</span><div class="bar"><i style="width:${m.biten / m.ks.length * 100}%"></i></div></button>`; }).join('')}</div>
+  <button class="btn ghost" style="margin-top:16px" data-go="#/duzey">🧭 Düzey belirleme testi</button>
   <p class="mut sm" style="text-align:center;margin-top:14px">Günlük görevlerin dışında çalıştığın her adım +5 🪙 kazandırır.</p>`;
 }
 
@@ -202,10 +204,10 @@ function dersSayfa(d) {
   const m = mufredat(d); let no = 0;
   return `<div style="--c:${D.r}">${baslik(D.e + ' ' + D.ad, '#/dersler')}${adim(1)}
   <div class="card yol"><div class="row"><b class="sp">Müfredat yolun</b><b>${m.biten}/${m.ks.length} konu</b></div><div class="bar"><i style="width:${m.biten / m.ks.length * 100}%"></i><u style="left:${m.bekl / m.ks.length * 100}%"></u></div>
-  <div class="mut sm">📍 Okulda şu sıralar: <b>${esc(m.okul.ad)}</b></div>${m.sira ? `<button class="btn sm" style="background:${D.r};margin-top:10px;width:100%" data-go="#/k/${m.sira.id}">Sıradaki konu: ${esc(m.sira.ad)} →</button>` : '<div class="sm" style="margin-top:6px">🎓 Bu dersin tüm konularını tamamladın!</div>'}</div>
+  <div class="mut sm">📍 Okulda şu sıralar: <b>${esc(m.okul.ad)}</b> · Soru zorluğu: <b>${DUZ_AD[duzey(d)]}</b></div>${m.sira ? `<button class="btn sm" style="background:${D.r};margin-top:10px;width:100%" data-go="#/k/${m.sira.id}">Sıradaki konu: ${esc(m.sira.ad)} →</button>` : '<div class="sm" style="margin-top:6px">🎓 Bu dersin tüm konularını tamamladın!</div>'}</div>
   ${apps.length ? `<div class="games">${apps.map(a => `<button class="game" data-act="app" data-v="${a.id}"><span class="em">${a.e}</span><b>${a.ad}</b><span class="mut sm">${a.ac}</span></button>`).join('')}</div>` : ''}
   ${Object.keys(MTUR).some(t => MTUR[t].d === d) ? `<div class="sec">Mini oyunlar · zor konular</div><div class="games">${Object.keys(MTUR).filter(t => MTUR[t].d === d).map(t => `<button class="game" style="--c:${MTUR[t].r}" data-go="#/o/${t}"><span class="em">${MTUR[t].e}</span><b>${MTUR[t].ad}</b><span class="mut sm">${MTUR[t].konu[mSinif() - 1]}</span></button>`).join('')}</div>` : ''}
-  ${ps.map(p => p.uniteler.map(u => `<div class="sec">${esc(u.ad)}</div>${u.konular.map(k => { no++; const y = yildizSay(k.id), sira = m.sira && m.sira.id === k.id; return `<button class="li ${sira ? 'sira' : ''} ${y ? 'bitti' : ''}" data-go="#/k/${k.id}"><span class="em">${y ? '✓' : k.e}</span><span class="sp"><b>${no}. ${esc(k.ad)}</b>${sira ? '<span class="etk">Sıradaki</span>' : ''}${m.okul.id === k.id ? '<span class="etk okul">📍 Okulda bu sıralar</span>' : ''}</span>${y ? yildiz(y) : '<span class="mut">›</span>'}</button>`; }).join('')}`).join('')).join('')}
+  ${ps.map(p => p.uniteler.map(u => `<div class="sec">${esc(u.ad)}</div>${u.konular.map(k => { no++; const y = yildizSay(k.id), sv = !y && bilinen(k.id), kr = S.konu[k.id] || {}, zayif = kr.t != null && kr.t < 70, sira = m.sira && m.sira.id === k.id; return `<button class="li ${sira ? 'sira' : ''} ${y || sv ? 'bitti' : ''}" data-go="#/k/${k.id}"><span class="em">${y || sv ? '✓' : k.e}</span><span class="sp"><b>${no}. ${esc(k.ad)}</b>${sira ? '<span class="etk">Sıradaki</span>' : ''}${m.okul.id === k.id ? '<span class="etk okul">📍 Okulda bu sıralar</span>' : ''}${sv ? '<span class="etk okul">🧭 Düzey testiyle geçildi</span>' : ''}${zayif ? '<span class="etk zyf">Tekrar çalış</span>' : ''}</span>${y ? yildiz(y) : '<span class="mut">›</span>'}</button>`; }).join('')}`).join('')).join('')}
   <button class="btn ghost" style="margin-top:16px" data-act="deneme" data-v="${d}">🎯 Tüm konulardan deneme sınavı</button></div>`;
 }
 
@@ -239,6 +241,7 @@ ACT.al = v => {
 };
 
 /* ---------- ayarlar ---------- */
+const sesler = () => { try { return window.AndroidBridge || !('speechSynthesis' in window) ? [] : speechSynthesis.getVoices().filter(v => v.lang.replace('_', '-').startsWith('tr')).map(v => v.name); } catch (e) { return []; } };
 const secim = (act, cur, list) => `<div class="pick">${list.map(([v, t]) => `<button data-act="${act}" data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div>`;
 const ACIK = [[1, 'Açık'], [0, 'Kapalı']];
 function ayarSayfa() {
@@ -252,20 +255,22 @@ function ayarSayfa() {
   <label class="f">Müzik ses düzeyi</label>${secim('aMv', S.mv, DUZEY.slice(1))}
   <label class="f">Soruları ve konuları sesli oku</label>${secim('aOku', S.oku ? 1 : 0, ACIK)}
   <label class="f">Okuma hızı</label>${secim('aHiz', S.okuHiz, [[1, 'Yavaş'], [2, 'Normal'], [3, 'Hızlı']])}
+  ${sesler().length > 1 ? `<label class="f">Anlatım sesi</label>${secim('aSes', S.sesAd || sesler()[0], sesler().map(n => [n, n.replace(/^(Microsoft|Google)\s*/, '').slice(0, 22)]))}` : ''}
   <div class="two"><button class="btn alt" data-act="sesDene">🔔 Efekti dene</button><button class="btn alt" data-act="okuDene">🔊 Okumayı dene</button></div></div>
   <div class="sec">Görünüm ve his</div><div class="card"><label class="f" style="margin-top:0">Yazı boyutu</label>${secim('aYazi', S.yazi, [[1, 'Normal'], [2, 'Büyük']])}
   <label class="f">Konfeti ve animasyonlar</label>${secim('aAnim', S.anim ? 1 : 0, ACIK)}
   <label class="f">Yanlış cevapta titreşim</label>${secim('aTit', S.tit ? 1 : 0, ACIK)}
   <label class="f">Tema</label>${secim('aTema', S.tema, S.temalar.map(t => [t, TEMA[t][0]]))}<p class="mut sm" style="margin-top:8px">Yeni tema ve karakterleri Ödüllerim sayfasından jetonla alabilirsin.</p></div>
   <div class="sec">Hatırlatma</div><div class="card">${android ? `<label class="f" style="margin-top:0">Günlük çalışma bildirimi</label>${secim('aHat', S.hat.on ? 1 : 0, ACIK)}<label class="f">Bildirim saati</label>${secim('aHatS', S.hat.h, [16, 17, 18, 19, 20].map(h => [h, h + ':00']))}` : '<p class="mut sm">Günlük hatırlatma bildirimi yalnızca Android uygulamasında çalışır.</p>'}</div>
-  <button class="btn ghost" style="margin-top:16px" data-go="#/veli">👨‍👩‍👧 Veli ekranı (hedef, süre sınırı, yedek)</button>
+  <button class="btn ghost" style="margin-top:16px" data-go="#/duzey">🧭 Düzey belirleme testi</button>
+  <button class="btn ghost" style="margin-top:10px" data-go="#/veli">👨‍👩‍👧 Veli ekranı (hedef, süre sınırı, yedek)</button>
   <p class="mut sm" style="text-align:center;margin-top:18px">Homework v${HW.VER} · ${Object.keys(KONU).length} konu · ${Object.values(KONU).reduce((t, k) => t + k.sorular.length, 0)} soru</p>`;
 }
 const ayar = (k, f, sonra) => v => { S[k] = f(v); save(); if (sonra) sonra(); ciz(); };
 const acik = v => v === '1';
 ACT.aSinif = ayar('sinif', Number); ACT.aAv = ayar('av', String); ACT.aHedef = ayar('hedef', Number); ACT.aOku = ayar('oku', acik);
 ACT.aSv = ayar('sv', Number, () => bip(true)); ACT.aMuzik = ayar('muzik', acik, muzikAyar); ACT.aMv = ayar('mv', Number, muzikAyar); ACT.aHiz = ayar('okuHiz', Number);
-ACT.aYazi = ayar('yazi', Number, temaUygula); ACT.aAnim = ayar('anim', acik); ACT.aTit = ayar('tit', acik, () => titre(60)); ACT.aTema = ayar('tema', String, temaUygula); ACT.aLimit = ayar('limit', Number); ACT.aPlanY = ayar('planY', Number);
+ACT.aYazi = ayar('yazi', Number, temaUygula); ACT.aAnim = ayar('anim', acik); ACT.aTit = ayar('tit', acik, () => titre(60)); ACT.aTema = ayar('tema', String, temaUygula); ACT.aLimit = ayar('limit', Number); ACT.aPlanY = ayar('planY', Number); ACT.aSes = ayar('sesAd', String); ACT.dzGec = () => { S.dzGec = 1; save(); ciz(); };
 ACT.aHat = v => { S.hat.on = acik(v); save(); hatirlatAyar(); ciz(); };
 ACT.aHatS = v => { S.hat.h = +v; save(); hatirlatAyar(); ciz(); };
 ACT.sesDene = () => { if (!S.sv) return toast('Efekt sesleri kapalı'); fanfar(); };
@@ -295,7 +300,7 @@ function veliSayfa() {
   <div class="kv" style="margin-bottom:0"><div><b>${h.n}</b><span class="mut sm">haftalık soru</span></div><div><b>${yuzde(h.d, h.n)}</b><span class="mut sm">haftalık başarı</span></div><div><b>🔥 ${seriSimdi()}</b><span class="mut sm">gün seri</span></div></div></div>
   <div class="sec">Uyarılar ve öneriler</div>${oneriler(h, dl).map(o => `<div class="oneri ${o[0]}"><span>${{ uyari: '⚠️', oneri: '💡', iyi: '✅' }[o[0]]}</span><p>${o[1]}</p></div>`).join('')}
   <div class="sec">Son 14 gün · günlük süre (dk)</div><div class="card"><div class="days">${son14.map((g, i) => `<div>${t14[i] || ''}<i style="height:${t14[i] / mx * 80}%"></i>${gunD(g).getDate()}</div>`).join('')}</div><div class="mut sm" style="margin-top:8px">Bu haftaki sürenin ${dk(h.oy)} dakikası oyunlarda geçti.</div></div>
-  <div class="sec">Dersler · ilerleme, başarı, müfredat</div><div class="card tablo"><div class="tr th"><span>Ders</span><span>Konu</span><span>Başarı</span><span>Müfredat</span></div>${dl.map(({ d, m, x }) => `<div class="tr"><span>${DERS[d].e} ${DERS[d].ad}</span><span>${m.biten}/${m.ks.length}</span><span class="${x.n >= 10 && x.d / x.n < 0.6 ? 'kotu' : ''}">${yuzde(x.d, x.n)}</span><span class="${m.fark <= -3 ? 'kotu' : m.fark >= 0 ? 'iyi' : ''}">${m.fark > 0 ? '+' + m.fark : m.fark}</span></div>`).join('')}<p class="mut sm" style="margin-top:8px">Müfredat sütunu, okul takvimine göre beklenen konu sayısıyla farkı gösterir (eksi: geride, artı: önde). Takvim yaklaşık hesaplanır; okulunuzun hızı farklı olabilir.</p></div>
+  <div class="sec">Dersler · ilerleme, başarı, müfredat</div><div class="card tablo"><div class="tr th"><span>Ders</span><span>Konu</span><span>Başarı</span><span>Müfredat</span></div>${dl.map(({ d, m, x }) => `<div class="tr"><span>${DERS[d].e} ${DERS[d].ad}<small class="mut"> · ${DUZ_AD[duzey(d)]}</small></span><span>${m.biten}/${m.ks.length}</span><span class="${x.n >= 10 && x.d / x.n < 0.6 ? 'kotu' : ''}">${yuzde(x.d, x.n)}</span><span class="${m.fark <= -3 ? 'kotu' : m.fark >= 0 ? 'iyi' : ''}">${m.fark > 0 ? '+' + m.fark : m.fark}</span></div>`).join('')}<p class="mut sm" style="margin-top:8px">Müfredat sütunu, okul takvimine göre beklenen konu sayısıyla farkı gösterir (eksi: geride, artı: önde). Takvim yaklaşık hesaplanır; okulunuzun hızı farklı olabilir.</p></div>
   <div class="sec">Desteklenmesi gereken konular</div><div class="card">${zayif.length || cokYanlis.length ? zayif.map(id => `<div class="prow"><span style="width:auto;flex:1">${DERS[KONU[id].ders].e} ${esc(KONU[id].ad)}</span><em style="width:auto">test %${S.konu[id].t}</em></div>`).join('') + cokYanlis.filter(id => !zayif.includes(id)).map(id => `<div class="prow"><span style="width:auto;flex:1">${DERS[KONU[id].ders].e} ${esc(KONU[id].ad)}</span><em style="width:auto">${srsKonu[id]} yanlış</em></div>`).join('') : '<p class="mut sm">Şu an belirgin bir zayıf konu görünmüyor.</p>'}</div>
   <div class="sec">Veli ayarları</div><div class="card"><label class="f" style="margin-top:0">Günlük soru hedefi</label>${secim('aHedef', S.hedef, [[10, '10'], [20, '20'], [30, '30'], [50, '50']])}
   <label class="f">Günlük plan yoğunluğu</label>${secim('aPlanY', S.planY, [[1, 'Hafif · 1 konu'], [2, 'Normal'], [3, 'Yoğun · 2 konu']])}
@@ -309,6 +314,7 @@ function oneriler(h, dl) {
   const o = [], ara = S.sonGun ? gunFark(S.sonGun) : 99, n = bekleyen().length, ort = dk(topla(Array.from({ length: 7 }, (_, i) => gunEkle(-i))).sn / 7);
   if (!S.sonGun) o.push(['oneri', 'Henüz çalışma kaydı yok. İlk gün birlikte bir konu seçip "Öğren" adımını beraber yapmanız alışkanlık kazanmasını kolaylaştırır.']);
   else if (ara >= 3) o.push(['uyari', `${ara} gündür çalışma yok. Günde 15-20 dakikalık kısa ve düzenli çalışma, haftada bir uzun çalışmadan daha etkilidir. Ayarlar'dan günlük hatırlatma açabilirsiniz.`]);
+  if (!dzYapildi()) o.push(['oneri', 'Düzey belirleme testi henüz yapılmadı. Dersler sayfasındaki "Düzey belirleme testi" ile bilinen konular atlanır ve günlük görevler çocuğun gerçek düzeyinden başlar.']);
   if (seriSimdi() >= 5) o.push(['iyi', `${seriSimdi()} gündür aralıksız çalışıyor. Bu düzeni takdir etmeniz motivasyonunu artırır.`]);
   if (h.n >= 20 && h.d / h.n < 0.6) o.push(['uyari', `Bu haftaki başarı %${Math.round(h.d / h.n * 100)}. Sorular zor geliyor olabilir; teste geçmeden önce "Öğren" ve "Hatırla" adımlarını birlikte yapmayı deneyin.`]);
   if (h.n >= 30 && h.d / h.n >= 0.85) o.push(['iyi', `Bu haftaki başarı %${Math.round(h.d / h.n * 100)}. Konuları iyi kavramış görünüyor.`]);

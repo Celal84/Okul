@@ -379,3 +379,55 @@ button.av{font-size:26px}
 .pedler{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:360px;margin:8px auto}
 .pedler button{aspect-ratio:1;border-radius:24px;font-size:56px;background:color-mix(in srgb,var(--pc) 45%,#fff);box-shadow:inset 0 -8px 0 rgba(0,0,0,.12);transition:transform .12s,background .12s,box-shadow .12s}
 .pedler button.yan{background:var(--pc);transform:scale(1.08);box-shadow:0 0 0 8px color-mix(in srgb,var(--pc) 35%,transparent)}
+/* --- v1.9: düzey belirleme, sesli-görsel anlatım --- */
+.dzk{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;border-left:5px solid var(--gold)}
+.dzk .em{font-size:34px}
+.dzk b{display:block}
+.etk.zyf{background:var(--nobg);color:var(--no)}
+.vbar{display:flex;gap:4px;margin:0 2px 12px}
+.vbar i{flex:1;height:6px;border-radius:6px;background:var(--line)}
+.vbar i.ok{background:var(--c)}
+.vbar i.on{background:var(--c);opacity:.55;animation:nabizb 1.2s ease-in-out infinite}
+@keyframes nabizb{50%{opacity:1}}
+.sahne{min-height:320px}
+.sahne .sg{opacity:0;transform:translateY(12px);transition:opacity .45s,transform .45s;font-size:18px;line-height:1.55}
+.sahne .sg.gor,.sahne.hepsi .sg{opacity:1;transform:none}
+.sahne .sg h2{font-size:24px;line-height:1.25}
+.sahne .sg.ex{background:color-mix(in srgb,var(--c) 9%,#fff);border-left:4px solid var(--c);border-radius:10px;padding:12px 14px}
+.sahne .sg.tip{background:#fff8e1;border-radius:14px;padding:14px}
+.sahne .w{border-radius:5px;padding:0 1px;transition:background .12s}
+.sahne .w.on{background:#fde047;box-shadow:0 0 0 2px #fde047}
+.rozetk{display:inline-block;background:var(--c);color:#fff;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
+.cvp{color:var(--ok);text-align:center}
+.sg.ozt{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:10px 12px}
+.sg.ozt span{flex:1}.sg.ozt b{flex:1;color:var(--c)}.sg.ozt em{font-style:normal;color:var(--mut)}
+.scizgi{position:relative;height:74px;margin:6px 12px 10px}
+.sray{position:absolute;left:0;right:0;top:40px;height:4px;border-radius:4px;background:var(--c)}
+.scizgi span{position:absolute;top:34px;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:4px}
+.scizgi span i{width:2px;height:10px;background:var(--mut)}
+.scizgi span.bk i{height:16px;background:var(--ink)}
+.smk{position:absolute;top:8px;transform:translateX(-50%);font-size:22px;transition:left 1.6s cubic-bezier(.5,0,.3,1)}
+.sutun{display:inline-block;font:800 34px/1.25 ui-monospace,Menlo,monospace;margin:0 auto 10px;padding:4px 14px;background:var(--bg);border-radius:12px}
+.sutun div{display:flex;justify-content:flex-end}
+.sutun u{text-decoration:none;width:34px;color:var(--c)}
+.sutun b{width:28px;text-align:center}
+.sutun hr{border:0;border-top:3px solid var(--ink);margin:2px 0}
+.sutun .hane{opacity:0;transition:opacity .4s;color:var(--ok)}
+.sutun .hane.ac,.sahne.hepsi .hane{opacity:1}
+.egrup{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;font-size:26px}
+.egrup div{opacity:0;animation:gir .5s forwards}
+.egrup small{font-size:15px;font-weight:800;color:var(--c);margin-left:6px}
+.egrup.tabak{flex-direction:row;flex-wrap:wrap}
+.egrup.tabak div{background:#fff;border-radius:50%;box-shadow:inset 0 0 0 3px var(--line);padding:14px 10px;max-width:120px;text-align:center;line-height:1.1}
+.pizza.kucuk{width:150px;margin:0 auto 8px}
+.saat.kucuk{width:170px;margin:0 auto 8px}
+.hane3{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+.hane3 div{background:var(--bg);border-radius:12px;padding:8px 14px;text-align:center}
+.hane3 b{display:block;font-size:38px;line-height:1.1}
+.hane3 small{font-size:12px;color:var(--mut);font-weight:700}
+.hane3 .hk0 b{color:#dc2626}.hane3 .hk1 b{color:#2563eb}.hane3 .hk2 b{color:#16a34a}
+.dik{position:relative;width:70%;max-width:260px;margin:22px auto 26px;border:4px solid var(--c);border-radius:6px;background:color-mix(in srgb,var(--c) 10%,#fff)}
+.dik i,.dik u{position:absolute;font-style:normal;text-decoration:none;font-size:14px;font-weight:800}
+.dik i{left:50%;top:-24px;transform:translateX(-50%)}.dik u{left:-52px;top:50%;transform:translateY(-50%)}
+.kareler{display:grid;gap:3px;width:70%;max-width:260px;margin:4px auto 12px}
+.kareler i{aspect-ratio:1;border-radius:4px;background:var(--c);opacity:0;animation:gir .3s forwards}
