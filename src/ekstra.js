@@ -127,7 +127,7 @@ function olay(tur, ders, v) {
   const l = bugun(); if (ders) (l.ders || (l.ders = {}))[ders] = 1;
   if (tur === 't') { l.t = (l.t || 0) + 1; S.jeton += v.y >= 90 ? 15 : v.y >= 70 ? 10 : v.y >= 50 ? 5 : 0; if (v.y === 100) S.kusursuz++; if (v.yeni) l.y = (l.y || 0) + 1; if (v.y >= 70) konfeti(); if (v.konu) planKur().td[v.konu] = 1; if (v.tekrar) planKur().tkOk = 1; }
   else { l[tur] = (l[tur] || 0) + 1; S.jeton += 5; }
-  seriGuncelle(); gorevKontrol(); save();
+  seriGuncelle(); gorevKontrol(); save(); esitlePlanla(30000);
 }
 
 /* ---------- rozetler ---------- */
@@ -302,6 +302,7 @@ function veliSayfa() {
   <div class="sec">Son 14 gün · günlük süre (dk)</div><div class="card"><div class="days">${son14.map((g, i) => `<div>${t14[i] || ''}<i style="height:${t14[i] / mx * 80}%"></i>${gunD(g).getDate()}</div>`).join('')}</div><div class="mut sm" style="margin-top:8px">Bu haftaki sürenin ${dk(h.oy)} dakikası oyunlarda geçti.</div></div>
   <div class="sec">Dersler · ilerleme, başarı, müfredat</div><div class="card tablo"><div class="tr th"><span>Ders</span><span>Konu</span><span>Başarı</span><span>Müfredat</span></div>${dl.map(({ d, m, x }) => `<div class="tr"><span>${DERS[d].e} ${DERS[d].ad}<small class="mut"> · ${DUZ_AD[duzey(d)]}</small></span><span>${m.biten}/${m.ks.length}</span><span class="${x.n >= 10 && x.d / x.n < 0.6 ? 'kotu' : ''}">${yuzde(x.d, x.n)}</span><span class="${m.fark <= -3 ? 'kotu' : m.fark >= 0 ? 'iyi' : ''}">${m.fark > 0 ? '+' + m.fark : m.fark}</span></div>`).join('')}<p class="mut sm" style="margin-top:8px">Müfredat sütunu, okul takvimine göre beklenen konu sayısıyla farkı gösterir (eksi: geride, artı: önde). Takvim yaklaşık hesaplanır; okulunuzun hızı farklı olabilir.</p></div>
   <div class="sec">Desteklenmesi gereken konular</div><div class="card">${zayif.length || cokYanlis.length ? zayif.map(id => `<div class="prow"><span style="width:auto;flex:1">${DERS[KONU[id].ders].e} ${esc(KONU[id].ad)}</span><em style="width:auto">test %${S.konu[id].t}</em></div>`).join('') + cokYanlis.filter(id => !zayif.includes(id)).map(id => `<div class="prow"><span style="width:auto;flex:1">${DERS[KONU[id].ders].e} ${esc(KONU[id].ad)}</span><em style="width:auto">${srsKonu[id]} yanlış</em></div>`).join('') : '<p class="mut sm">Şu an belirgin bir zayıf konu görünmüyor.</p>'}</div>
+  ${esitleBolum()}
   <div class="sec">Veli ayarları</div><div class="card"><label class="f" style="margin-top:0">Günlük soru hedefi</label>${secim('aHedef', S.hedef, [[10, '10'], [20, '20'], [30, '30'], [50, '50']])}
   <label class="f">Günlük plan yoğunluğu</label>${secim('aPlanY', S.planY, [[1, 'Hafif · 1 konu'], [2, 'Normal'], [3, 'Yoğun · 2 konu']])}
   <label class="f">Günlük süre sınırı</label>${secim('aLimit', S.limit, [[0, 'Yok'], [30, '30 dk'], [45, '45 dk'], [60, '60 dk'], [90, '90 dk']])}
