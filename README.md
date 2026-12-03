@@ -2,7 +2,7 @@
 
 İlkokul (1-4. sınıf) öğrencisi için tüm dersleri tek uygulamada toplayan eğitim uygulaması.
 İnternetsiz çalışır; reklam, üyelik ve veri toplama yoktur. İlerleme cihazda saklanır.
-Veli isterse ilerleme, kendi **özel GitHub deposu** üzerinden cihazlar arasında (iPhone/web ve Android) eşitlenir:
+Veli isterse ilerleme, kendi GitHub hesabındaki **gizli bir Gist** üzerinden cihazlar arasında (iPhone/web ve Android) eşitlenir; arada başka sunucu yoktur:
 Veli ekranı → "Cihazlar arası eşitleme". Uygulamada gömülü anahtar yoktur; erişim anahtarını veli her cihaza kendisi girer.
 
 - **Android:** imzalı APK `apk/` klasöründedir (her sürümde yalnızca son sürüm tutulur): https://github.com/Celal84/Okul/tree/main/apk

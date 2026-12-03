@@ -1,14 +1,39 @@
-/* Homework v1.10 — iPhone ve Android arasında eşitleme (kullanıcının özel GitHub deposu üzerinden) */
-const SKEY = 'homework.sync', ES_DOSYA = 'homework.json';
+/* Homework v1.11 — iPhone ve Android arasında eşitleme (kullanıcının kendi GitHub hesabındaki gizli Gist üzerinden) */
+const SKEY = 'homework.sync', ES_DOSYA = 'homework-veri.json', GH = 'https://api.github.com';
 const OYUN_KAYIT = ['hor1', 'matematikAdalari_v1', 'zekaormani_v1', 'atlas-v1', 'bubu.v1'];
 let ES = {}; try { ES = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { ES = {}; }
 const esKaydet = () => { try { localStorage.setItem(SKEY, JSON.stringify(ES)); } catch (e) { /* dolu */ } };
-const esBagli = () => !!(ES.repo && ES.token);
+if (ES.repo) { ES = { eski: 1 }; esKaydet(); } // v1.10'un depo bağlantısı: yeniden bağlanmak gerekir
+const esBagli = () => !!ES.token;
 let esDurum = { mesaj: '', hata: false, calisiyor: false }, esZaman = null, esZamanNe = 0;
 const ozet = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h + ':' + s.length; };
 const b64e = s => btoa(unescape(encodeURIComponent(s))), b64d = s => decodeURIComponent(escape(atob(String(s).replace(/\s/g, ''))));
 const ghBaslik = govde => ({ Authorization: 'Bearer ' + ES.token, Accept: 'application/vnd.github+json', ...(govde ? { 'Content-Type': 'application/json' } : {}) });
-const ghDosya = (method, govde) => fetch(`https://api.github.com/repos/${ES.repo}/contents/${ES_DOSYA}` + (method === 'GET' ? '?t=' + Date.now() : ''), { method, headers: ghBaslik(govde), body: govde ? JSON.stringify(govde) : undefined, cache: 'no-store' });
+const ghIstek = (yol, method, govde, ek) => fetch(GH + yol, { method: method || 'GET', headers: { ...ghBaslik(govde), ...(ek || {}) }, body: govde ? JSON.stringify(govde) : undefined, cache: 'no-store' });
+const ghHata = r => { throw r.status === 401 || r.status === 403 ? 'yetki' : r.status === 404 ? 'gist' : 'sunucu'; };
+// Gist'i bul (aynı anahtarla bağlanan ikinci cihaz aynısını bulur); yoksa gizli olarak oluştur
+async function gistBul() {
+  const r = await ghIstek('/gists?per_page=100'); if (r.status !== 200) ghHata(r);
+  const g = (await r.json()).find(x => x.files && x.files[ES_DOSYA]);
+  if (g) { ES.gist = g.id; ES.etag = null; return; }
+  const y = await ghIstek('/gists', 'POST', { description: 'Homework eşitleme verisi (uygulama tarafından yönetilir)', public: false, files: { [ES_DOSYA]: { content: '{}' } } });
+  if (y.status !== 201) ghHata(y);
+  ES.gist = (await y.json()).id; ES.etag = null;
+}
+// {ayni:true} = son eşitlemeden beri değişmemiş; yoksa {U: uzaktaki kayıt}
+async function gistOku() {
+  const r = await ghIstek('/gists/' + ES.gist, 'GET', null, ES.etag ? { 'If-None-Match': ES.etag } : null);
+  if (r.status === 304) return { ayni: true };
+  if (r.status !== 200) ghHata(r);
+  const j = await r.json(), f = j.files && j.files[ES_DOSYA]; let metin = f ? f.content : '';
+  if (f && f.truncated && f.raw_url) metin = await (await fetch(f.raw_url, { cache: 'no-store' })).text();
+  let U = null; try { U = JSON.parse(metin); } catch (e) { U = null; }
+  return { U, etag: r.headers.get('ETag') };
+}
+const gistYaz = govde => ghIstek('/gists/' + ES.gist, 'PATCH', { files: { [ES_DOSYA]: { content: JSON.stringify(govde) } } });
+// süre sayacı ve zaman damgası dışındaki kayıt: yalnızca bunlar değiştiyse çalışırken eşitlenir
+// anahtar sırasından bağımsız metin; atla: zaman damgası ve süre sayacı dışarıda bırakılır (yalnızca bunlar değiştiyse çalışırken yazılmaz)
+const kanon = (v, atla) => v == null ? '' : JSON.stringify(v,(k, x) => (atla && (k === 'gt' || k === 'sn') ? undefined : x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, a) => { o[a] = x[a]; return o; }, {}) : x));
 
 /* ---------- birleştirme: iki cihazın kaydını kayıpsız bir araya getirir ---------- */
 const enb = (a, b) => Math.max(a || 0, b || 0);
@@ -35,8 +60,8 @@ function birlestir(Y, U, taban) {
   anahtarlar(Y.srs, U.srs).forEach(q => { const a = (Y.srs || {})[q], b = (U.srs || {})[q]; B.srs[q] = !a ? b : !b ? a : (b.b > a.b || (b.b === a.b && b.t > a.t)) ? b : a; });
   B.rozet = { ...(U.rozet || {}), ...(Y.rozet || {}) };
   anahtarlar(Y.rozet, U.rozet).forEach(r => { const a = (Y.rozet || {})[r], b = (U.rozet || {})[r]; if (a && b) B.rozet[r] = a < b ? a : b; });
-  B.temalar = [...new Set([...(Y.temalar || []), ...(U.temalar || [])])];
-  B.avlar = [...new Set([...(Y.avlar || []), ...(U.avlar || [])])];
+  B.temalar = [...new Set([...(Y.temalar || []), ...(U.temalar || [])])].sort();
+  B.avlar = [...new Set([...(Y.avlar || []), ...(U.avlar || [])])].sort();
   ['bul', 'mini'].forEach(f => { B[f] = {}; anahtarlar(Y[f], U[f]).forEach(k => B[f][k] = enb((Y[f] || {})[k], (U[f] || {})[k])); });
   B.dlog = {};
   anahtarlar(Y.dlog, U.dlog).forEach(d => { const a = (Y.dlog || {})[d], b = (U.dlog || {})[d]; B.dlog[d] = !a ? b : !b ? a : (b.n > a.n ? b : a); });
@@ -70,7 +95,7 @@ function oyunBirlestir(uzak) {
 }
 
 /* ---------- eşitleme döngüsü ---------- */
-const ES_HATA = { yetki: 'Erişim anahtarı geçersiz ya da bu depoya yazma izni yok.', depo: 'Depo bulunamadı. Depo adını ve anahtarın bu depoyu kapsadığını kontrol edin.', ag: 'İnternet bağlantısı yok; bağlantı gelince yeniden denenecek.', sunucu: 'GitHub şu an yanıt vermiyor; daha sonra yeniden denenecek.' };
+const ES_HATA = { yetki: 'Erişim anahtarı geçersiz ya da Gist izni yok. Anahtarı "gist" izniyle yeniden üretin.', gist: 'Eşitleme kaydı bulunamadı; yeniden oluşturulacak.', ag: 'İnternet bağlantısı yok; bağlantı gelince yeniden denenecek.', sunucu: 'GitHub şu an yanıt vermiyor; daha sonra yeniden denenecek.' };
 function esDurumCiz() { const e = $('#esDurum'); if (e) e.innerHTML = esDurumMetin(); }
 function esDurumMetin() {
   if (esDurum.calisiyor) return '⏳ Eşitleniyor…';
@@ -79,68 +104,69 @@ function esDurumMetin() {
   const dkOnce = Math.round((Date.now() - ES.son) / 60000);
   return '✅ Son eşitleme: ' + (dkOnce < 1 ? 'az önce' : dkOnce < 60 ? dkOnce + ' dk önce' : new Date(ES.son).toLocaleString('tr-TR'));
 }
-async function esitle(elle) {
-  if (!esBagli() || esDurum.calisiyor) return false;
+let O_degisti = false, esTekrar = false;
+// zamanli: çalışırken 20 sn'de bir gelen çağrı; yalnızca anlamlı değişiklik varsa yazar
+async function esitle(elle, zamanli) {
+  if (!esBagli()) return false;
+  if (esDurum.calisiyor) { esTekrar = true; return false; }
   esDurum.calisiyor = true; esDurumCiz(); let tamam = false;
   try {
-    for (let deneme = 0; deneme < 2 && !tamam; deneme++) {
-      const r = await ghDosya('GET'); let U = null, sha = null;
-      if (r.status === 200) { const j = await r.json(); sha = j.sha; try { U = JSON.parse(b64d(j.content)); } catch (e) { U = null; } }
-      else if (r.status === 401 || r.status === 403) throw 'yetki';
-      else if (r.status === 404) { const d = await fetch('https://api.github.com/repos/' + ES.repo, { headers: ghBaslik(), cache: 'no-store' }); if (d.status !== 200) throw d.status === 401 || d.status === 403 ? 'yetki' : 'depo'; }
-      else throw 'sunucu';
-      const onceS = JSON.stringify(S), B = birlestir(S, U && U.S, ES.taban), oyun = oyunBirlestir(U && U.oyun);
-      S = B; varsayilan(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* dolu */ }
-      O_degisti = JSON.stringify(S) !== onceS;
-      let govde = { v: 1, S, oyun }; if (JSON.stringify(govde).length > 900000) govde = { v: 1, S, oyun: {} };
-      if (U && JSON.stringify({ v: 1, S: U.S, oyun: U.oyun }) === JSON.stringify(govde)) { tamam = true; break; }
-      const w = await ghDosya('PUT', { message: 'Homework eşitleme', content: b64e(JSON.stringify({ ...govde, t: Date.now() })), ...(sha ? { sha } : {}) });
-      if (w.status === 200 || w.status === 201) tamam = true;
-      else if (w.status === 401 || w.status === 403) throw 'yetki';
-      else if (w.status === 404) throw 'depo';
-      else if (!((w.status === 409 || w.status === 422) && deneme === 0)) throw 'sunucu';
-    }
-    if (tamam) { ES.son = Date.now(); ES.taban = { jeton: S.jeton, xp: S.xp }; esKaydet(); esDurum = { mesaj: '', hata: false, calisiyor: false }; }
-    else throw 'sunucu';
+    if (!ES.gist) await gistBul();
+    let o;
+    try { o = await gistOku(); } catch (e) { if (e !== 'gist') throw e; ES.gist = null; await gistBul(); o = await gistOku(); }
+    const onceS = JSON.stringify(S);
+    if (!o.ayni) { S = birlestir(S, o.U && o.U.S, ES.taban); varsayilan(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* dolu */ } ES.etag = o.etag || null; }
+    const oyun = oyunBirlestir(o.ayni ? null : o.U && o.U.oyun);
+    if (JSON.stringify(S) !== onceS) O_degisti = true;
+    let govde = { v: 1, S, oyun }; if (JSON.stringify(govde).length > 900000) govde = { v: 1, S, oyun: {} };
+    const tam = ozet(kanon(govde)), ic = ozet(kanon(S, true)) + ozet(kanon(oyun));
+    const U = o.ayni ? null : o.U, uzakTam = o.ayni ? ES.sonOzet : U ? ozet(kanon({ v: 1, S: U.S, oyun: U.oyun || {} })) : '', uzakIc = o.ayni ? ES.icOzet : U ? ozet(kanon(U.S, true)) + ozet(kanon(U.oyun || {})) : '';
+    const yaz = tam !== uzakTam && !(zamanli && ic === uzakIc);
+    if (yaz) { const w = await gistYaz({ ...govde, t: Date.now() }); if (w.status !== 200) ghHata(w); ES.etag = null; }
+    ES.sonOzet = yaz ? tam : uzakTam;
+    ES.icOzet = yaz ? ic : uzakIc; ES.son = Date.now(); ES.taban = { jeton: S.jeton, xp: S.xp }; esKaydet(); tamam = true;
+    esDurum = { mesaj: '', hata: false, calisiyor: false };
   } catch (e) {
+    if (typeof e !== 'string' && window.console) console.warn('Eşitleme:', e);
     esDurum = { hata: true, mesaj: ES_HATA[typeof e === 'string' ? e : 'ag'] || ES_HATA.ag, calisiyor: false };
   }
   esDurum.calisiyor = false; esDurumCiz();
+  // soru çözerken, anlatımda, oyunda ekran yenilenmez; gelen veri arka planda kayda eklenir
   if (O_degisti && (!rota[0] || rota[0] === 'dersler') && !$('#fad')) { O_degisti = false; ciz(); }
   if (elle) toast(esDurum.hata ? esDurum.mesaj : 'Eşitlendi');
+  if (esTekrar) { esTekrar = false; esitlePlanla(3000); }
   return tamam;
 }
-let O_degisti = false;
 function esitlePlanla(ms) {
-  if (!esBagli()) return; const ne = Date.now() + (ms || 600000);
+  if (!esBagli()) return; const ne = Date.now() + (ms || 20000);
   if (esZaman && esZamanNe <= ne) return;
-  clearTimeout(esZaman); esZamanNe = ne; esZaman = setTimeout(() => { esZaman = null; esitle(); }, ne - Date.now());
+  clearTimeout(esZaman); esZamanNe = ne; esZaman = setTimeout(() => { esZaman = null; esitle(false, true); }, ne - Date.now());
 }
-document.addEventListener('visibilitychange', () => { if (esBagli()) { if (document.hidden) esitle(); else if (Date.now() - (ES.son || 0) > 120000) esitle(); } });
+document.addEventListener('visibilitychange', () => { if (esBagli()) esitle(); }); // arka plana alınınca ve geri dönünce
+window.addEventListener('pagehide', () => { if (esBagli()) esitle(); });
 window.addEventListener('online', () => esitle());
 
 /* ---------- veli ekranı bölümü ---------- */
 function esitleBolum() {
-  if (esBagli()) return `<div class="sec">Cihazlar arası eşitleme</div><div class="card"><b>🔄 Eşitleme açık</b><div class="mut sm">Depo: ${esc(ES.repo)}</div><p class="sm" id="esDurum" style="margin:8px 0">${esDurumMetin()}</p>
+  if (esBagli()) return `<div class="sec">Cihazlar arası eşitleme</div><div class="card"><b>🔄 Eşitleme açık</b><div class="mut sm">Veriler GitHub hesabınızdaki gizli bir Gist'te tutuluyor; arada başka sunucu yok.</div><p class="sm" id="esDurum" style="margin:8px 0">${esDurumMetin()}</p>
   <div class="two" style="margin-top:0"><button class="btn" data-act="esSimdi">Şimdi eşitle</button><button class="btn ghost" data-act="esKes">Bağlantıyı kes</button></div>
-  <p class="mut sm" style="margin-top:10px">Diğer cihazda da Veli ekranına aynı depo adını ve erişim anahtarını girin. Uygulama açılınca ve çalıştıkça kendiliğinden eşitlenir; ilerleme, jeton, rozetler ve altı büyük oyunun kayıtları aktarılır.</p></div>`;
+  <p class="mut sm" style="margin-top:10px">Diğer cihazda da Veli ekranına <b>aynı anahtarı</b> girin; aynı kaydı kendiliğinden bulur. Uygulama açılınca, uygulamaya dönünce, çalışırken yaklaşık 20 saniyede bir ve arka plana alınınca eşitlenir. İlerleme, jeton, rozetler ve altı büyük oyunun kayıtları aktarılır.</p></div>`;
   return `<div class="sec">Cihazlar arası eşitleme</div><div class="card"><b>📱 iPhone ve Android'de aynı ilerleme</b>
-  <p class="mut sm" style="margin:6px 0 10px">Veriler sizin özel GitHub deponuzda saklanır. Kurulum bir kez yapılır:</p>
-  <ol class="adimlar"><li>github.com'da <b>özel (Private)</b> bir depo açın, örneğin <b>homework-veri</b>.</li><li>GitHub → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token. "Only select repositories" ile yalnızca bu depoyu seçin; Repository permissions → <b>Contents: Read and write</b>.</li><li>Depo adını ve üretilen anahtarı aşağıya, <b>her iki cihazda</b> girin.</li></ol>
-  <label class="f">Depo (kullanıcı/depo)</label><input type="text" id="esRepo" placeholder="kullaniciadi/homework-veri" autocapitalize="off" autocomplete="off" value="${esc(ES.repo || '')}">
-  <label class="f">Erişim anahtarı (token)</label><input type="text" id="esToken" placeholder="github_pat_…" autocapitalize="off" autocomplete="off" spellcheck="false">
+  ${ES.eski ? '<p class="sm" style="color:var(--no);margin-top:6px">Eşitleme yöntemi değişti (artık depo gerekmiyor). Lütfen aşağıdaki gibi bir anahtarla yeniden bağlanın; ilerlemeniz cihazda duruyor.</p>' : ''}
+  <p class="mut sm" style="margin:6px 0 10px">Veriler kendi GitHub hesabınızda gizli bir notta (Gist) tutulur; arada başka sunucu yoktur. Kurulum bir kez yapılır:</p>
+  <ol class="adimlar"><li>github.com → Settings → Developer settings → Personal access tokens → <b>Tokens (classic)</b> → Generate new token. İzinlerden <b>yalnızca "gist"</b> kutusunu işaretleyin ve anahtarı üretin.</li><li>Üretilen anahtarı aşağıya, <b>her iki cihazda</b> girin. Gizli Gist kendiliğinden oluşturulur.</li></ol>
+  <label class="f">Erişim anahtarı (token)</label><input type="text" id="esToken" placeholder="ghp_…" autocapitalize="off" autocomplete="off" spellcheck="false">
   <p class="sm" id="esDurum" style="margin:8px 0;${esDurum.hata ? 'color:var(--no)' : ''}">${esDurum.hata ? '⚠️ ' + esDurum.mesaj : ''}</p>
   <button class="btn" data-act="esBaglan">Bağlan ve eşitle</button>
-  <p class="mut sm" style="margin-top:10px">Anahtar yalnızca bu cihazda saklanır, yedeğe ve uygulamanın koduna girmez. Anahtarı kimseyle paylaşmayın.</p></div>`;
+  <p class="mut sm" style="margin-top:10px">Anahtar yalnızca bu cihazda saklanır; buluta, yedeğe ve uygulamanın koduna yazılmaz. Anahtarı kimseyle paylaşmayın.</p></div>`;
 }
 ACT.esBaglan = async () => {
-  const repo = $('#esRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, ''), token = $('#esToken').value.trim();
-  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return toast('Depo adını kullanıcı/depo biçiminde yazın');
+  const token = $('#esToken').value.trim();
   if (token.length < 20) return toast('Erişim anahtarını yapıştırın');
-  ES = { repo, token, oyun: {} }; esDurum = { mesaj: '', hata: false, calisiyor: false };
+  ES = { token, oyun: {} }; esDurum = { mesaj: '', hata: false, calisiyor: false };
   const ok = await esitle(true);
-  if (ok) esKaydet(); else { const d = esDurum; ES = { repo }; esDurum = d; }
+  if (ok) esKaydet(); else { const d = esDurum; ES = {}; esDurum = d; }
   ciz();
 };
 ACT.esSimdi = () => esitle(true);
-ACT.esKes = () => { if (confirm('Bu cihazda eşitleme kapatılsın mı? İlerleme cihazda ve depoda kalır.')) { ES = {}; try { localStorage.removeItem(SKEY); } catch (e) { /* yok */ } esDurum = { mesaj: '', hata: false, calisiyor: false }; ciz(); } };
+ACT.esKes = () => { if (confirm('Bu cihazda eşitleme kapatılsın mı? İlerleme cihazda ve GitHub hesabınızdaki Gist\'te kalır.')) { ES = {}; try { localStorage.removeItem(SKEY); } catch (e) { /* yok */ } esDurum = { mesaj: '', hata: false, calisiyor: false }; ciz(); } };
