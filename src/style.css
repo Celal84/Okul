@@ -431,3 +431,6 @@ button.av{font-size:26px}
 .dik i{left:50%;top:-24px;transform:translateX(-50%)}.dik u{left:-52px;top:50%;transform:translateY(-50%)}
 .kareler{display:grid;gap:3px;width:70%;max-width:260px;margin:4px auto 12px}
 .kareler i{aspect-ratio:1;border-radius:4px;background:var(--c);opacity:0;animation:gir .3s forwards}
+/* --- v1.10: eşitleme --- */
+.adimlar{margin:0 0 6px;padding-left:20px;font-size:14px;line-height:1.5}
+.adimlar li{margin-bottom:6px}

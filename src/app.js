@@ -37,7 +37,7 @@ const yildiz = n => '<span class="stars">' + '★'.repeat(n) + '<s>' + '★'.rep
 const KEY = 'homework.v1';
 let S = { ad: '', sinif: 0, av: '🦊', xp: 0, hedef: 20, seri: 0, sonGun: '', ses: true, oku: true, konu: {}, srs: {}, log: {}, son: '' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* ilk açılış */ }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* dolu */ } };
+const save = () => { S.gt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* dolu */ } esitlePlanla(); };
 const kayit = id => S.konu[id] || (S.konu[id] = {});
 function seriGuncelle() { const g = gun(); if (S.sonGun !== g) { S.seri = S.sonGun === gunEkle(-1) ? S.seri + 1 : 1; S.sonGun = g; } }
 function islem(dogru, ders) {
@@ -341,5 +341,5 @@ function karneSayfa() {
 ACT.adKaydet = () => { const a = $('#aad').value.trim(); if (a) { S.ad = a; save(); toast('Kaydedildi'); } };
 ACT.yedek = () => { const t = JSON.stringify(S); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Yedek panoya kopyalandı'), () => prompt('Yedeği kopyalayın:', t)); };
 ACT.yukle = () => { const t = prompt('Yedek metnini yapıştırın:'); if (!t) return; try { const o = JSON.parse(t); if (!o || typeof o !== 'object' || !o.sinif) throw 0; S = Object.assign({ konu: {}, srs: {}, log: {} }, o); varsayilan(); save(); toast('Yedek yüklendi'); ciz(); } catch (e) { toast('Yedek okunamadı'); } };
-ACT.sifirla = () => { if (confirm('Tüm ilerleme silinsin mi? Bu işlem geri alınamaz.')) { localStorage.removeItem(KEY); location.hash = ''; location.reload(); } };
+ACT.sifirla = () => { if (confirm('Tüm ilerleme silinsin mi? Bu işlem geri alınamaz.')) { localStorage.removeItem(KEY); localStorage.removeItem(SKEY); location.hash = ''; location.reload(); } };
 

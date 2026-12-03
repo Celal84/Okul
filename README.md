@@ -1,7 +1,9 @@
 # Homework
 
 İlkokul (1-4. sınıf) öğrencisi için tüm dersleri tek uygulamada toplayan eğitim uygulaması.
-İnternetsiz çalışır; reklam, üyelik ve veri toplama yoktur. İlerleme yalnızca cihazda saklanır.
+İnternetsiz çalışır; reklam, üyelik ve veri toplama yoktur. İlerleme cihazda saklanır.
+Veli isterse ilerleme, kendi **özel GitHub deposu** üzerinden cihazlar arasında (iPhone/web ve Android) eşitlenir:
+Veli ekranı → "Cihazlar arası eşitleme". Uygulamada gömülü anahtar yoktur; erişim anahtarını veli her cihaza kendisi girer.
 
 - **Android:** imzalı APK `apk/` klasöründedir (her sürümde yalnızca son sürüm tutulur): https://github.com/Celal84/Okul/tree/main/apk
 - **iPhone / web:** GitHub Pages adresi Safari'de açılır → Paylaş → *Ana Ekrana Ekle* ile uygulama gibi kullanılır.
@@ -32,7 +34,7 @@ Bir oyunu güncellemek için kaynak deposunda derlenen web çıktısını ilgili
 
 ## Yapı
 - `VERSION` — sürüm numarası (X.Y.Z). Başlıkta, APK adında ve sürüm etiketinde kullanılır.
-- `src/template.html`, `src/style.css`, `src/app.js` — ana uygulama; `src/ekstra.js` — görevler, ödüller, müfredat takibi, veli ekranı, ayarlar; `src/seviye.js` — düzey belirleme ve uyarlanan zorluk; `src/anlatim.js` — sesli-görsel anlatım; `src/bulmaca.js` — bulmacalar; `src/minioyun.js` — animasyonlu mini oyunlar; `src/basla.js` — açılış
+- `src/template.html`, `src/style.css`, `src/app.js` — ana uygulama; `src/ekstra.js` — görevler, ödüller, müfredat takibi, veli ekranı, ayarlar; `src/seviye.js` — düzey belirleme ve uyarlanan zorluk; `src/esitle.js` — GitHub üzerinden cihazlar arası eşitleme; `src/anlatim.js` — sesli-görsel anlatım; `src/bulmaca.js` — bulmacalar; `src/minioyun.js` — animasyonlu mini oyunlar; `src/basla.js` — açılış
 - `src/data/<ders>-<sınıf>.js` — ders içerikleri (biçim ve kurallar: `tools/ICERIK.md`)
 - `android/` — birleşik WebView kabuğu (Türkçe/İngilizce seslendirme, ses tanıma, hatırlatma). Paket: `com.celal.homework` — **değiştirmeyin**, kayıtlar silinir.
 - `tools/build.py` — web derlemesi → `dist/www`
