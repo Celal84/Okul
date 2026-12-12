@@ -16,6 +16,7 @@ const APPS = [
   { id: 'carpim', ad: 'Midilli Çarpım Macerası', e: '🦄', d: ['matematik'], s: [2, 3, 4], ac: 'Çarpım tablosu' },
   { id: 'bubu', ad: 'Bubu English', e: '🦉', d: ['ingilizce'], ac: 'Dinle, oku, konuş' },
   { id: 'atlas', ad: 'Dünya ve Türkiye Atlası', e: '🗺️', d: ['hayat', 'sosyal'], ac: 'Ülkeler, iller, bayraklar' },
+  { id: 'bilsem', ad: 'BİLSEM Hazırlık', e: '🧠', d: [], ac: 'Örüntü, matris, dikkat, hafıza…' },
 ];
 const oyunlar = d => APPS.filter(a => a.d.includes(d) && (!a.s || a.s.includes(S.sinif)));
 const AVATAR = ['🦊', '🐼', '🦁', '🐯', '🐨', '🐸', '🦄', '🐙', '🦉', '🐬', '🚀', '⭐'];

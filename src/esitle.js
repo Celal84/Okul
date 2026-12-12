@@ -1,6 +1,6 @@
 /* Homework v1.11 — iPhone ve Android arasında eşitleme (kullanıcının kendi GitHub hesabındaki gizli Gist üzerinden) */
 const SKEY = 'homework.sync', ES_DOSYA = 'homework-veri.json', GH = 'https://api.github.com';
-const OYUN_KAYIT = ['hor1', 'matematikAdalari_v1', 'zekaormani_v1', 'atlas-v1', 'bubu.v1'];
+const OYUN_KAYIT = ['hor1', 'matematikAdalari_v1', 'zekaormani_v1', 'atlas-v1', 'bubu.v1', 'bilsem.ilerleme.v1'];
 let ES = {}; try { ES = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { ES = {}; }
 const esKaydet = () => { try { localStorage.setItem(SKEY, JSON.stringify(ES)); } catch (e) { /* dolu */ } };
 if (ES.repo) { ES = { eski: 1 }; esKaydet(); } // v1.10'un depo bağlantısı: yeniden bağlanmak gerekir
@@ -73,8 +73,8 @@ function birlestir(Y, U, taban) {
   const sonGunYeni = (U.sonGun || '') > (Y.sonGun || '') ? U : Y;
   B.sonGun = sonGunYeni.sonGun; B.seri = (U.sonGun || '') === (Y.sonGun || '') ? enb(U.seri, Y.seri) : sonGunYeni.seri;
   const pa = Y.plan, pb = U.plan;
-  if (pa && pb && pa.gun === pb.gun && pa.sinif === pb.sinif) B.plan = { ...(uzakYeni ? pb : pa), td: { ...pa.td, ...pb.td }, od: { ...pa.od, ...pb.od }, tkOk: pa.tkOk || pb.tkOk ? 1 : 0, bitti: pa.bitti || pb.bitti ? 1 : 0 };
-  else B.plan = !pa ? pb : !pb ? pa : (pb.gun > pa.gun ? pb : pa);
+  if (pa && pb && pa.hafta && pa.hafta === pb.hafta && pa.sinif === pb.sinif) B.plan = { ...(uzakYeni ? pb : pa), td: { ...pa.td, ...pb.td }, od: { ...pa.od, ...pb.od }, tkOk: pa.tkOk || pb.tkOk ? 1 : 0, bitti: pa.bitti || pb.bitti ? 1 : 0 };
+  else B.plan = !pa ? pb : !pb ? pa : ((pb.hafta || '') > (pa.hafta || '') ? pb : pa);
   const ga = Y.gorev || {}, gb = U.gorev || {};
   B.gorev = ga.hd === gb.hd ? { ...ga, ...gb, h: { ...(ga.h || {}), ...(gb.h || {}) } } : ((gb.hd || '') > (ga.hd || '') ? gb : ga);
   B.gt = enb(Y.gt, U.gt);

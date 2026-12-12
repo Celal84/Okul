@@ -1,6 +1,20 @@
 /* Homework — gömülü oyunlara eklenen köprü: ana sayfaya dönüş düğmesi + geri tuşu */
 (function () {
   var app = document.currentScript.getAttribute('data-app'), HUB = '../../index.html';
+  if (app === 'bilsem') {
+    // Homework'ün kendi önbelleği var; BİLSEM'in ayrı Service Worker'ı kaydedilmesin
+    try { if (navigator.serviceWorker) navigator.serviceWorker.register = function () { return Promise.resolve(null); }; } catch (e) { /* yok */ }
+    // Android WebView'de tarayıcı seslendirmesi yok: Homework'ün Türkçe seslendirme köprüsüne yönlendir
+    if (window.Android && Android.speak && !('speechSynthesis' in window)) {
+      window.SpeechSynthesisUtterance = function (t) { this.text = t || ''; this.lang = 'tr-TR'; this.rate = 1; this.voice = null; };
+      window.speechSynthesis = {
+        speak: function (u) { try { if (Android.speakRate && u.rate && u.rate !== 1) Android.speakRate(u.text, u.rate); else Android.speak(u.text); } catch (e) { /* ses yok */ } },
+        cancel: function () { try { Android.stop(); } catch (e) { /* yok */ } },
+        getVoices: function () { return []; }, pause: function () { }, resume: function () { }, speaking: false, pending: false, onvoiceschanged: null,
+        addEventListener: function () { }, removeEventListener: function () { },
+      };
+    }
+  }
   window.__hwBack = function () {
     try {
       if (app === 'roket') { if (typeof goBack === 'function') { goBack(); return ''; } }
