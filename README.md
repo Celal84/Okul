@@ -16,7 +16,7 @@ Din Kültürü (4), İnsan Hakları (4), Trafik Güvenliği (4), Müzik, Görsel
 Her konuda: **Konu Anlatımı** (hafıza ipuçlu) → **Bilgi Kartları** → **Eşleştir** → **Test** → matematikte **Sınırsız Alıştırma**.
 **Düzey belirleme** testiyle bilinen konular atlanır; testlerde soru zorluğu çocuğun başarısına göre uyarlanır. Konu anlatımı **dinle ve izle** oynatıcısıyla (cihazın ücretsiz sesleri, kelime vurgusu, matematikte görsel çözümlü örnek) oynar.
 Yanlış yapılan sorular **Akıllı Tekrar**'a düşer (1-2-4-7-14 gün aralıklı tekrar); çalışılan konular 1-3-7-14-30 gün sonra hatırlatılır.
-Her gün uygulamanın hazırladığı **Bugünkü Plan** (tekrar + müfredatta sıradaki konular) adım adım yönlendirir; haftalık görevler, jeton, rozet, seviye, karakter/tema dükkânı ile ödüllendirme; her derste okul takvimine göre **müfredat yolu**.
+Her hafta uygulamanın hazırladığı **haftalık plan** (tekrar + müfredatta sıradaki konular + BİLSEM) adım adım yönlendirir; çocuk istediği gün ilerler; haftalık görevler, jeton, rozet, seviye, karakter/tema dükkânı ile ödüllendirme; her derste okul takvimine göre **müfredat yolu**.
 **Veli ekranı** (çarpım sorusuyla açılır): süre, başarı, ders tablosu, zayıf konular, uyarı ve öneriler, süre sınırı, yedek.
 
 ### Gömülü oyunlar (eski uygulamaların tamamı)
@@ -28,6 +28,7 @@ Her gün uygulamanın hazırladığı **Bugünkü Plan** (tekrar + müfredatta s
 | `apps/carpim` | Midilli Çarpım Macerası | Midilli-Carpim-Macerasi |
 | `apps/bubu` | Bubu English | ingilizce-ai |
 | `apps/atlas` | Dünya ve Türkiye Atlası | Cocuk-Atlas |
+| `apps/bilsem` | BİLSEM Hazırlık (derlenmiş; `bash tools/bilsem-al.sh` ile yenilenir) | Bilsem |
 
 Oyunlar olduğu gibi kopyalanır; derleme yalnızca ana sayfaya dönüş köprüsünü (`src/hw-home.js`, 🎒 düğmesi) ekler.
 Bir oyunu güncellemek için kaynak deposunda derlenen web çıktısını ilgili `apps/` klasörüne kopyalayın.
