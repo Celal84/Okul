@@ -16,7 +16,6 @@ const APPS = [
   { id: 'carpim', ad: 'Midilli Çarpım Macerası', e: '🦄', d: ['matematik'], s: [2, 3, 4], ac: 'Çarpım tablosu' },
   { id: 'bubu', ad: 'Bubu English', e: '🦉', d: ['ingilizce'], ac: 'Dinle, oku, konuş' },
   { id: 'atlas', ad: 'Dünya ve Türkiye Atlası', e: '🗺️', d: ['hayat', 'sosyal'], ac: 'Ülkeler, iller, bayraklar' },
-  { id: 'bilsem', ad: 'BİLSEM Hazırlık', e: '🧠', d: [], ac: 'Örüntü, matris, dikkat, hafıza…' },
 ];
 const oyunlar = d => APPS.filter(a => a.d.includes(d) && (!a.s || a.s.includes(S.sinif)));
 const AVATAR = ['🦊', '🐼', '🦁', '🐯', '🐨', '🐸', '🦄', '🐙', '🦉', '🐬', '🚀', '⭐'];
@@ -127,6 +126,7 @@ const ust = () => {
   if (a === 'd') return '#/dersler';
   if (a === 'b' && b) return '#/b';
   if (a === 'o' && b) return '#/o';
+  if (a === 'o' || a === 'b') return '#/oyun';
   return '#/';
 };
 window.__hwBack = () => { const u = ust(); if (!u) return 'exit'; sus(); git(u); return ''; };
@@ -143,7 +143,7 @@ function ciz() {
   rota = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   const [a, b, c] = rota;
   if (!S.sinif || !S.ad) return hosgeldin();
-  if (molaVar() && rota[0] !== 'veli') { $('#app').innerHTML = molaSayfa(); return; }
+  if (molaVar() && rota[0] !== 'veli') { document.body.classList.add('full'); $('#app').innerHTML = molaSayfa(); return; }
   let html, full = false;
   if (!a) html = evim();
   else if (a === 'd' && DERS[b]) html = dersSayfa(b);
@@ -157,17 +157,25 @@ function ciz() {
   else if (a === 'duzey') html = duzeySayfa();
   else if (a === 'b') html = bulmacaSayfa(b);
   else if (a === 'o') html = miniSayfa(b);
+  else if (a === 'oyun') html = oyunSayfa();
   else if (a === 'odul') html = odulSayfa();
   else if (a === 'veli') html = veliSayfa();
   else return git('#/');
-  document.body.classList.add('full');
+  // Ders, test ve oyun ekranlarında alt sekmeler gizlenir
+  full = full || a === 'duzey' || ((a === 'o' || a === 'b') && !!b);
+  document.body.classList.toggle('full', full);
   $('#app').innerHTML = html;
   if (a === 'o' && MTUR[b] && MSONRA[b] && !M.bitti) MSONRA[b]();
   if (a === 'k' && c === 'anlat') sahneBasla();
   sekmeler(a || '');
   window.scrollTo(0, 0);
 }
-function sekmeler() { $('#tabs').innerHTML = ''; }
+const SEKME = [['', '🏠', 'Bugün'], ['dersler', '📚', 'Dersler'], ['oyun', '🎮', 'Oyun'], ['veli', '👨‍👩‍👧', 'Veli']];
+const SEKME_GRUP = { d: 'dersler', tekrar: 'dersler', o: 'oyun', b: 'oyun' };
+function sekmeler(a) {
+  const on = SEKME_GRUP[a] || a;
+  $('#tabs').innerHTML = SEKME.map(([y, e, ad]) => `<button class="${on === y ? 'on' : ''}" data-go="#/${y}"><span class="em">${e}</span>${ad}</button>`).join('');
+}
 const baslik = (t, geri = '#/', sag) => `<div class="top">${geri ? `<button class="ib" data-go="${geri}" aria-label="Geri">←</button>` : ''}<h1>${t}</h1>${sag || ''}</div>`;
 
 const ADIM = ['Ders', 'Konu', 'Çalış'];

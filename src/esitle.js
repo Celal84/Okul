@@ -1,6 +1,6 @@
 /* Homework v1.11 — iPhone ve Android arasında eşitleme (kullanıcının kendi GitHub hesabındaki gizli Gist üzerinden) */
 const SKEY = 'homework.sync', ES_DOSYA = 'homework-veri.json', GH = 'https://api.github.com';
-const OYUN_KAYIT = ['hor1', 'matematikAdalari_v1', 'zekaormani_v1', 'atlas-v1', 'bubu.v1', 'bilsem.ilerleme.v1'];
+const OYUN_KAYIT = ['hor1', 'matematikAdalari_v1', 'zekaormani_v1', 'atlas-v1', 'bubu.v1'];
 let ES = {}; try { ES = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { ES = {}; }
 const esKaydet = () => { try { localStorage.setItem(SKEY, JSON.stringify(ES)); } catch (e) { /* dolu */ } };
 if (ES.repo) { ES = { eski: 1 }; esKaydet(); } // v1.10'un depo bağlantısı: yeniden bağlanmak gerekir
