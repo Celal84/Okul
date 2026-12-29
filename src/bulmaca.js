@@ -30,7 +30,7 @@ function bulmacaSayfa(tur) {
   S.bul = S.bul || {};
   if (!BTUR[tur]) {
     const top = Object.values(S.bul).reduce((a, b) => a + b, 0);
-    return `${baslik('🧩 Bulmacalar')}<p class="lead">Hangi bulmacayı çözelim?</p>
+    return `${baslik('🧩 Bulmacalar', '#/oyun')}<p class="lead">Hangi bulmacayı çözelim?</p>
     <div class="card" style="margin-bottom:14px"><div class="row"><b class="sp">Zorluk</b><span class="mut sm">${top} bulmaca çözdün</span></div><div class="pick" style="margin-top:10px"><button data-act="bZorluk" data-v="0" class="${bZor() ? '' : 'on'}">😊 Kolay</button><button data-act="bZorluk" data-v="1" class="${bZor() ? 'on' : ''}">🔥 Zor</button></div></div>
     <div class="grid">${Object.keys(BTUR).map((t, i) => `<button class="tile gir" style="--c:${['#e11d48', '#2563eb', '#9333ea', '#ea580c', '#0d9488', '#db2777', '#16a34a'][i]};animation-delay:${i * 45}ms" data-go="#/b/${t}"><span class="em">${BTUR[t][0]}</span><b>${BTUR[t][1]}</b><span class="sm">${BTUR[t][2]}</span><span class="sm">${S.bul[t] ? '✓ ' + S.bul[t] + ' kez çözüldü' : 'Yeni'}</span></button>`).join('')}</div>`;
   }
@@ -43,7 +43,7 @@ ACT.bYeni = () => { bYeni(B.tur); bCiz(); };
 const bCiz = () => { $('#app').innerHTML = bGoster(); };
 function bGoster() {
   const T = BTUR[B.tur];
-  if (B.bitti) return `${baslik(T[0] + ' ' + T[1], '#/b')}<div class="card res pop"><div class="big">🎉</div><h2>Bulmacayı çözdün!</h2><div class="kv"><div><b>${B.sn} sn</b><span class="mut sm">süre</span></div><div><b>${B.hata}</b><span class="mut sm">${B.tur === 'yapboz' ? 'hamle' : 'hata'}</span></div><div><b>+${bZor() ? 10 : 5} 🪙</b><span class="mut sm">ödül</span></div></div><div class="two"><button class="btn ghost" data-go="#/b">Bulmacalar</button><button class="btn" data-act="bYeni">Yeni bulmaca →</button></div></div>`;
+  if (B.bitti) return `${baslik(T[0] + ' ' + T[1], '#/b')}<div class="card res pop"><div class="big">🎉</div><h2>Bulmacayı çözdün!</h2><div class="kv"><div><b>${B.sn} sn</b><span class="mut sm">süre</span></div><div><b>${B.hata}</b><span class="mut sm">${B.tur === 'yapboz' ? 'hamle' : 'hata'}</span></div><div><b>+${bZor() ? 10 : 5} 💰</b><span class="mut sm">ödül</span></div></div><div class="two"><button class="btn ghost" data-go="#/b">Bulmacalar</button><button class="btn" data-act="bYeni">Yeni bulmaca →</button></div></div>`;
   return `${baslik(T[0] + ' ' + T[1], '#/b', '<button class="ib" data-act="bYeni" aria-label="Yeni bulmaca">🔄</button>')}${BCIZ[B.tur]()}`;
 }
 function bBitti() {

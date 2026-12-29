@@ -37,12 +37,12 @@ function miniSayfa(tur) {
     M = {};
     const kart = (t, k) => { const T = MTUR[t], y = S.mini[t + S.sinif] || 0; return `<button class="mo gir" style="--c:${T.r};animation-delay:${k * 50}ms" data-go="#/o/${t}"><span class="em">${T.e}</span><span class="sp"><b>${T.ad}</b><span class="sm">${T.konu[mSinif() - 1]}</span></span>${y ? yildiz(y) : '<span class="yeni">Yeni</span>'}</button>`; };
     const ts = Object.keys(MTUR), grup = d => ts.filter(t => MTUR[t].d === d);
-    return `${baslik('🎮 Oyunlar')}<p class="lead">Oyna, eğlen, öğren!</p>
+    return `${baslik('🕹️ Mini Oyunlar', '#/oyun')}<p class="lead">Oyna, eğlen, öğren!</p>
     <div class="sec">Matematik oyunları</div>${grup('matematik').map(kart).join('')}
     <div class="sec">Türkçe oyunları</div>${grup('turkce').map(kart).join('')}
     <div class="sec">Dikkat ve hafıza</div>${ts.filter(t => !MTUR[t].d).map(kart).join('')}
-    <div class="sec">Büyük oyunlar · her dakika +1 🪙</div><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${oyunHepsi().map(appKart).join('')}</div>
-    <p class="mut sm" style="text-align:center;margin-top:14px">Kısa oyunlar 8 tur sürer; yıldızına göre 5-9 🪙 kazanırsın.</p>`;
+    <div class="sec">Büyük oyunlar · her dakika +1 💰</div><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${oyunHepsi().map(appKart).join('')}</div>
+    <p class="mut sm" style="text-align:center;margin-top:14px">Kısa oyunlar 8 tur sürer; yıldızına göre 5-9 💰 kazanırsın.</p>`;
   }
   if (M.tur !== tur || M.bitti) mYeni(tur);
   return mGoster();
@@ -52,7 +52,7 @@ ACT.mYeni = () => { mYeni(M.tur); mCiz(); };
 const mCiz = () => { $('#app').innerHTML = mGoster(); if (MSONRA[M.tur] && !M.bitti) MSONRA[M.tur](); };
 function mGoster() {
   const T = MTUR[M.tur];
-  if (M.bitti) return `${baslik(T.e + ' ' + T.ad, '#/o')}<div class="card res pop"><div class="big">${M.yildiz === 3 ? '🏆' : M.yildiz === 2 ? '🎉' : '💪'}</div><h2>${M.yildiz === 3 ? 'Harikasın!' : M.yildiz === 2 ? 'Çok iyi!' : 'Biraz daha oynayalım'}</h2><div>${yildiz(M.yildiz)}</div><div class="kv"><div><b>${M.n}</b><span class="mut sm">tur</span></div><div><b>${M.hata}</b><span class="mut sm">hata</span></div><div><b>+${3 + M.yildiz * 2} 🪙</b><span class="mut sm">ödül</span></div></div><div class="two"><button class="btn ghost" data-go="#/o">Oyunlar</button><button class="btn" style="background:${T.r}" data-act="mYeni">Tekrar oyna →</button></div></div>`;
+  if (M.bitti) return `${baslik(T.e + ' ' + T.ad, '#/o')}<div class="card res pop"><div class="big">${M.yildiz === 3 ? '🏆' : M.yildiz === 2 ? '🎉' : '💪'}</div><h2>${M.yildiz === 3 ? 'Harikasın!' : M.yildiz === 2 ? 'Çok iyi!' : 'Biraz daha oynayalım'}</h2><div>${yildiz(M.yildiz)}</div><div class="kv"><div><b>${M.n}</b><span class="mut sm">tur</span></div><div><b>${M.hata}</b><span class="mut sm">hata</span></div><div><b>+${3 + M.yildiz * 2} 💰</b><span class="mut sm">ödül</span></div></div><div class="two"><button class="btn ghost" data-go="#/o">Oyunlar</button><button class="btn" style="background:${T.r}" data-act="mYeni">Tekrar oyna →</button></div></div>`;
   return `<div style="--c:${T.r}"><div class="qhead"><button class="ib" data-go="#/o" aria-label="Kapat">✕</button><div class="bar"><i style="width:${M.i / M.n * 100}%"></i></div><span class="mut sm">${M.i + 1}/${M.n}</span></div>${MCIZ[M.tur]()}</div>`;
 }
 function mDogru(bekle) {
@@ -193,7 +193,7 @@ MCIZ.kumbara = () => `<div class="msoru kucuk">${M.soru}</div><div class="kumbar
 function kumbaraGuncelle() { const d = $('#domuz'); $('#ktop').textContent = M.top ? paraYaz(M.top) : 'Boş'; d.classList.remove('hop2'); void d.offsetWidth; d.classList.add('hop2'); }
 ACT.paraAt = (v, b) => {
   if (M.kilit) return; M.top += +v;
-  const u = document.createElement('i'); u.className = 'ucan'; u.textContent = '🪙'; b.appendChild(u); setTimeout(() => u.remove(), 600);
+  const u = document.createElement('i'); u.className = 'ucan'; u.textContent = '💰'; b.appendChild(u); setTimeout(() => u.remove(), 600);
   kumbaraGuncelle();
   if (M.top === M.hedef) return mDogru(1100);
   if (M.top > M.hedef) { mYanlis(); toast('Fazla oldu! Kumbara boşaltıldı, tekrar dene'); M.top = 0; setTimeout(() => { if (M.tur === 'kumbara' && !M.kilit && $('#ktop')) kumbaraGuncelle(); }, 500); }
