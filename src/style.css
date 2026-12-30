@@ -466,3 +466,5 @@ body{background:var(--bg)}
 .grid.oyunlar .tile .em{font-size:44px}
 .grid .tile{border-top-width:0}
 .ipucu.tkr{justify-content:center}
+.opt .sesli{margin-left:auto;padding:6px 8px;font-size:19px;flex:none}
+.vozet p{margin-top:8px}
