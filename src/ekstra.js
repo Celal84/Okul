@@ -267,7 +267,7 @@ function ayarSayfa() {
   <button class="btn ghost" style="margin-top:16px" data-go="#/veli">👨‍👩‍👧 Veli ekranı (hedef, süre sınırı, yedek)</button>
   <p class="mut sm" style="text-align:center;margin-top:18px">Homework v${HW.VER} · ${Object.keys(KONU).length} konu · ${Object.values(KONU).reduce((t, k) => t + k.sorular.length, 0)} soru</p>`;
 }
-const ayar = (k, f, sonra) => v => { S[k] = f(v); save(); if (sonra) sonra(); ciz(); };
+const ayar = (k, f, sonra) => v => { S[k] = f(v); if (['sinif', 'hedef', 'planY', 'limit'].includes(k)) S.ayarT = Date.now(); save(); if (sonra) sonra(); ciz(); };
 const acik = v => v === '1';
 ACT.aSinif = ayar('sinif', Number); ACT.aAv = ayar('av', String); ACT.aHedef = ayar('hedef', Number); ACT.aOku = ayar('oku', acik);
 ACT.aSv = ayar('sv', Number, () => bip(true)); ACT.aMuzik = ayar('muzik', acik, muzikAyar); ACT.aMv = ayar('mv', Number, muzikAyar); ACT.aHiz = ayar('okuHiz', Number);

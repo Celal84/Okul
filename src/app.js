@@ -349,8 +349,8 @@ function karneSayfa() {
   <div class="sec">Son 7 gün</div><div class="card"><div class="days">${gunler.map(g => { const n = (S.log[g] || {}).n || 0; return `<div>${n || ''}<i style="height:${n / mx * 82}%;${n >= S.hedef ? 'background:var(--ok)' : ''}"></i>${['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'][new Date(g).getDay()]}</div>`; }).join('')}</div><div class="mut sm" style="margin-top:8px">Yeşil sütun: günlük ${S.hedef} soru hedefi tamamlandı.</div></div>
   <div class="sec">${S.sinif}. sınıf dersleri</div><div class="card">${dersler(S.sinif).map(d => { const y = dersYuzde(S.sinif, d); return `<div class="prow" style="--c:${DERS[d].r}"><span>${DERS[d].e} ${DERS[d].ad}</span><div class="bar"><i style="width:${y}%"></i></div><em>%${y}</em></div>`; }).join('')}</div>`;
 }
-ACT.adKaydet = () => { const a = $('#aad').value.trim(); if (a) { S.ad = a; save(); toast('Kaydedildi'); } };
+ACT.adKaydet = () => { const a = $('#aad').value.trim(); if (a) { S.ad = a; S.ayarT = Date.now(); save(); toast('Kaydedildi'); } };
 ACT.yedek = () => { const t = JSON.stringify(S); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Yedek panoya kopyalandı'), () => prompt('Yedeği kopyalayın:', t)); };
 ACT.yukle = () => { const t = prompt('Yedek metnini yapıştırın:'); if (!t) return; try { const o = JSON.parse(t); if (!o || typeof o !== 'object' || !o.sinif) throw 0; S = Object.assign({ konu: {}, srs: {}, log: {} }, o); varsayilan(); save(); toast('Yedek yüklendi'); ciz(); } catch (e) { toast('Yedek okunamadı'); } };
-ACT.sifirla = () => { if (confirm('Tüm ilerleme silinsin mi? Bu işlem geri alınamaz.')) { localStorage.removeItem(KEY); localStorage.removeItem(SKEY); location.hash = ''; location.reload(); } };
+ACT.sifirla = () => { if (confirm('Tüm ilerleme silinsin mi? Bu işlem geri alınamaz.')) { localStorage.removeItem(KEY); localStorage.removeItem(SKEY); if (GIZLI) Android.gizliYaz(''); location.hash = ''; location.reload(); } };
 
