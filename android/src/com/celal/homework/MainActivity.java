@@ -580,6 +580,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void stop() { main.post(() -> { if (tts != null) tts.stop(); }); }
         @JavascriptInterface public boolean ttsReady() { return ttsReady; }
         @JavascriptInterface public void exit() { goHub(); }
+        // eşitleme anahtarı: yedekten çıkarılan ayrı dosya (res/xml/yedek.xml)
+        @JavascriptInterface public String gizliOku() { return getSharedPreferences("homework_gizli", 0).getString("token", ""); }
+        @JavascriptInterface public void gizliYaz(String v) { getSharedPreferences("homework_gizli", 0).edit().putString("token", v).apply(); }
         @JavascriptInterface
         public void saveFile(final String name, final String content) {
             String msg;

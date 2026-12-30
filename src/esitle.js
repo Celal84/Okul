@@ -1,8 +1,11 @@
 /* Homework v1.11 — iPhone ve Android arasında eşitleme (kullanıcının kendi GitHub hesabındaki gizli Gist üzerinden) */
 const SKEY = 'homework.sync', ES_DOSYA = 'homework-veri.json', GH = 'https://api.github.com';
-const OYUN_KAYIT = ['hor1', 'matematikAdalari_v1', 'zekaormani_v1', 'atlas-v1', 'bubu.v1'];
+const OYUN_KAYIT = ['hor1', 'matematikAdalari_v1', 'zekaormani_v1', 'atlas-v1', 'bubu.v1', 'pm', 'ps', 'pst'];
+const OYUN_AD = { hor1: 'Hızlı Okuma', matematikAdalari_v1: 'Matematik Adaları', zekaormani_v1: 'Bilmece', 'atlas-v1': 'Atlas', 'bubu.v1': 'Bubu English', pm: 'Çarpım', ps: 'Çarpım', pst: 'Çarpım' };
 let ES = {}; try { ES = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { ES = {}; }
-const esKaydet = () => { try { localStorage.setItem(SKEY, JSON.stringify(ES)); } catch (e) { /* dolu */ } };
+const GIZLI = !!(window.Android && Android.gizliOku);
+const esKaydet = () => { try { const k = { ...ES }; if (GIZLI && k.token) { Android.gizliYaz(k.token); delete k.token; } localStorage.setItem(SKEY, JSON.stringify(k)); } catch (e) { /* dolu */ } };
+if (GIZLI) { if (ES.token) { ES.tasindi = 1; esKaydet(); } else if (ES.gist) { const t = Android.gizliOku(); if (t) ES.token = t; } }
 if (ES.repo) { ES = { eski: 1 }; esKaydet(); } // v1.10'un depo bağlantısı: yeniden bağlanmak gerekir
 const esBagli = () => !!ES.token;
 let esDurum = { mesaj: '', hata: false, calisiyor: false }, esZaman = null, esZamanNe = 0;
@@ -77,20 +80,38 @@ function birlestir(Y, U, taban) {
   else B.plan = !pa ? pb : !pb ? pa : ((pb.hafta || '') > (pa.hafta || '') ? pb : pa);
   const ga = Y.gorev || {}, gb = U.gorev || {};
   B.gorev = ga.hd === gb.hd ? { ...ga, ...gb, h: { ...(ga.h || {}), ...(gb.h || {}) } } : ((gb.hd || '') > (ga.hd || '') ? gb : ga);
+  if ((Y.ayarT || 0) !== (U.ayarT || 0)) {
+    const A = (Y.ayarT || 0) > (U.ayarT || 0) ? Y : U;
+    ['ad', 'sinif', 'hedef', 'planY', 'limit'].forEach(f => { if (A[f] != null) B[f] = A[f]; });
+    B.ayarT = A.ayarT;
+  }
+  B.molaGec = (Y.molaGec || '') > (U.molaGec || '') ? Y.molaGec : U.molaGec;
   B.gt = enb(Y.gt, U.gt);
   return B;
 }
 
 /* ---------- oyun kayıtları: oyun başına, en son değişen cihazınki ---------- */
+const yedekle = (k, v) => { try { localStorage.setItem('homework.yedek.' + k, v); ES.yedek = 1; } catch (e) { /* dolu */ } };
 function oyunBirlestir(uzak) {
   const cikti = {}; ES.oyun = ES.oyun || {};
   OYUN_KAYIT.forEach(k => {
     let v = null; try { v = localStorage.getItem(k); } catch (e) { /* yok */ }
     const m = ES.oyun[k], u = (uzak || {})[k], h = ozet(v || '');
+    if (!m && v != null && u && u.v != null && u.v !== v) {
+      ES.celisk = ES.celisk || {};
+      if (!ES.secim) { ES.celisk[k] = 1; cikti[k] = u; return; } // veli seçene kadar iki taraf da olduğu gibi kalır
+      delete ES.celisk[k];
+      if (ES.secim === 'bu') { yedekle(k, u.v); const t = Date.now(); ES.oyun[k] = { h, t }; cikti[k] = { v, t }; }
+      else { yedekle(k, v); try { localStorage.setItem(k, u.v); } catch (e) { /* dolu */ } ES.oyun[k] = { h: ozet(u.v), t: u.t }; cikti[k] = u; }
+      return;
+    }
+    if (ES.celisk) delete ES.celisk[k];
     const yerelT = !m ? 0 : m.h !== h ? Date.now() : m.t || 0; // hiç eşitlenmemişse uzaktaki önceliklidir
     if (u && u.v != null && (u.t > yerelT || v == null)) { try { localStorage.setItem(k, u.v); } catch (e) { /* dolu */ } ES.oyun[k] = { h: ozet(u.v), t: u.t }; cikti[k] = u; }
     else if (v != null) { const t = yerelT || Date.now(); ES.oyun[k] = { h, t }; cikti[k] = { v, t }; }
   });
+  delete ES.secim;
+  if (ES.celisk && !Object.keys(ES.celisk).length) delete ES.celisk;
   return cikti;
 }
 
@@ -119,6 +140,7 @@ async function esitle(elle, zamanli) {
     const oyun = oyunBirlestir(o.ayni ? null : o.U && o.U.oyun);
     if (JSON.stringify(S) !== onceS) O_degisti = true;
     let govde = { v: 1, S, oyun }; if (JSON.stringify(govde).length > 900000) govde = { v: 1, S, oyun: {} };
+    if (ES.celisk) ES.etag = null; // seçim bekleniyor: her seferinde uzaktaki tam okunsun
     const tam = ozet(kanon(govde)), ic = ozet(kanon(S, true)) + ozet(kanon(oyun));
     const U = o.ayni ? null : o.U, uzakTam = o.ayni ? ES.sonOzet : U ? ozet(kanon({ v: 1, S: U.S, oyun: U.oyun || {} })) : '', uzakIc = o.ayni ? ES.icOzet : U ? ozet(kanon(U.S, true)) + ozet(kanon(U.oyun || {})) : '';
     const yaz = tam !== uzakTam && !(zamanli && ic === uzakIc);
@@ -150,7 +172,10 @@ window.addEventListener('online', () => esitle());
 function esitleBolum() {
   if (esBagli()) return `<div class="sec">Cihazlar arası eşitleme</div><div class="card"><b>🔄 Eşitleme açık</b><div class="mut sm">Veriler GitHub hesabınızdaki gizli bir Gist'te tutuluyor; arada başka sunucu yok.</div><p class="sm" id="esDurum" style="margin:8px 0">${esDurumMetin()}</p>
   <div class="two" style="margin-top:0"><button class="btn" data-act="esSimdi">Şimdi eşitle</button><button class="btn ghost" data-act="esKes">Bağlantıyı kes</button></div>
-  <p class="mut sm" style="margin-top:10px">Diğer cihazda da Veli ekranına <b>aynı anahtarı</b> girin; aynı kaydı kendiliğinden bulur. Uygulama açılınca, uygulamaya dönünce, çalışırken yaklaşık 20 saniyede bir ve arka plana alınınca eşitlenir. İlerleme, jeton, rozetler ve altı büyük oyunun kayıtları aktarılır.</p></div>`;
+  <p class="mut sm" style="margin-top:10px">Diğer cihazda da Veli ekranına <b>aynı anahtarı</b> girin; aynı kaydı kendiliğinden bulur. Uygulama açılınca, uygulamaya dönünce, çalışırken yaklaşık 20 saniyede bir ve arka plana alınınca eşitlenir. İlerleme, jeton, rozetler ve büyük oyunların kayıtları aktarılır.</p>
+  ${ES.celisk ? `<div class="oneri uyari" style="margin-top:10px"><span>⚠️</span><p><b>Oyun kayıtları iki cihazda farklı</b> (${[...new Set(Object.keys(ES.celisk).map(k => OYUN_AD[k]))].join(', ')}). Hangisi kalsın?</p></div><div class="two" style="margin-top:8px"><button class="btn" data-act="esSec" data-v="bu">Bu cihazdaki</button><button class="btn" data-act="esSec" data-v="uzak">Diğer cihazdaki</button></div>` : ''}
+  ${ES.yedek ? '<button class="btn ghost" style="margin-top:10px" data-act="esGeriAl">Seçimden önceki oyun kayıtlarına dön</button>' : ''}
+  ${ES.tasindi ? '<p class="mut sm" style="margin-top:8px">Anahtarınız eski telefon yedeklerinde kalmış olabilir. GitHub\'da yeni bir anahtar üretip yeniden bağlanmanız önerilir.</p>' : ''}</div>`;
   return `<div class="sec">Cihazlar arası eşitleme</div><div class="card"><b>📱 iPhone ve Android'de aynı ilerleme</b>
   ${ES.eski ? '<p class="sm" style="color:var(--no);margin-top:6px">Eşitleme yöntemi değişti (artık depo gerekmiyor). Lütfen aşağıdaki gibi bir anahtarla yeniden bağlanın; ilerlemeniz cihazda duruyor.</p>' : ''}
   <p class="mut sm" style="margin:6px 0 10px">Veriler kendi GitHub hesabınızda gizli bir notta (Gist) tutulur; arada başka sunucu yoktur. Kurulum bir kez yapılır:</p>
@@ -158,7 +183,7 @@ function esitleBolum() {
   <label class="f">Erişim anahtarı (token)</label><input type="text" id="esToken" placeholder="ghp_…" autocapitalize="off" autocomplete="off" spellcheck="false">
   <p class="sm" id="esDurum" style="margin:8px 0;${esDurum.hata ? 'color:var(--no)' : ''}">${esDurum.hata ? '⚠️ ' + esDurum.mesaj : ''}</p>
   <button class="btn" data-act="esBaglan">Bağlan ve eşitle</button>
-  <p class="mut sm" style="margin-top:10px">Anahtar yalnızca bu cihazda saklanır; buluta, yedeğe ve uygulamanın koduna yazılmaz. Anahtarı kimseyle paylaşmayın.</p></div>`;
+  <p class="mut sm" style="margin-top:10px">Anahtar yalnızca bu cihazda saklanır; ${GIZLI ? 'telefon yedeğine ve ' : ''}uygulamanın koduna yazılmaz. Anahtarı kimseyle paylaşmayın.</p></div>`;
 }
 ACT.esBaglan = async () => {
   const token = $('#esToken').value.trim();
@@ -169,4 +194,10 @@ ACT.esBaglan = async () => {
   ciz();
 };
 ACT.esSimdi = () => esitle(true);
-ACT.esKes = () => { if (confirm('Bu cihazda eşitleme kapatılsın mı? İlerleme cihazda ve GitHub hesabınızdaki Gist\'te kalır.')) { ES = {}; try { localStorage.removeItem(SKEY); } catch (e) { /* yok */ } esDurum = { mesaj: '', hata: false, calisiyor: false }; ciz(); } };
+ACT.esSec = async v => { ES.secim = v; ES.etag = null; await esitle(true); ciz(); };
+ACT.esGeriAl = async () => {
+  if (!confirm('Oyun kayıtları seçimden önceki haline dönsün mü?')) return;
+  OYUN_KAYIT.forEach(k => { try { const y = localStorage.getItem('homework.yedek.' + k); if (y == null) return; const v = localStorage.getItem(k); localStorage.setItem(k, y); if (v != null) localStorage.setItem('homework.yedek.' + k, v); } catch (e) { /* yok */ } });
+  await esitle(true); ciz();
+};
+ACT.esKes = () => { if (confirm('Bu cihazda eşitleme kapatılsın mı? İlerleme cihazda ve GitHub hesabınızdaki Gist\'te kalır.')) { ES = {}; try { localStorage.removeItem(SKEY); if (GIZLI) Android.gizliYaz(''); } catch (e) { /* yok */ } esDurum = { mesaj: '', hata: false, calisiyor: false }; ciz(); } };
