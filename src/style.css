@@ -465,3 +465,4 @@ body{background:var(--bg)}
 .grid.oyunlar .tile{min-height:112px;align-items:center;justify-content:center;text-align:center}
 .grid.oyunlar .tile .em{font-size:44px}
 .grid .tile{border-top-width:0}
+.ipucu.tkr{justify-content:center}

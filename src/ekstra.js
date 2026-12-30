@@ -182,6 +182,7 @@ function evim() {
   <section class="bugun">${sira ? `<small>Bugünkü görevin</small><div class="bugun-em" style="--c:${sira.r || 'var(--pri)'}">${sira.e}</div><h2>${esc(sira.id ? DERS[KONU[sira.id].ders].ad : sira.ad)}</h2><p>${esc(sira.id ? sira.ad + ' · ' + KONU[sira.id].ad : sira.alt)}</p>
   <button class="btn big" data-act="planIleri">${biten ? 'Devam et' : 'Başla'} →</button>` : `<small>Bu haftanın görevleri</small><div class="bugun-em">🎉</div><h2>Hepsi bitti!</h2><p>Pazartesi yeni görevlerin hazır olacak.</p><button class="btn big" data-go="#/oyun">Oyun oyna 🎮</button>`}
   <button class="ilerleme" data-go="#/gorev"><span class="bar"><i style="width:${yuzde}%"></i></span><span>Bu hafta ${biten}/${as.length} adım ›</span></button></section>
+  ${bekleyen().length ? `<button class="ipucu tkr" data-go="#/tekrar">🔁 Tekrar bekleyen ${bekleyen().length} soru ›</button>` : ''}
   <div class="ozet"><button data-go="#/karne"><b>🔥 ${seriSimdi()}</b><span>gün seri</span></button><button data-go="#/odul"><b>💰 ${S.jeton}</b><span>jeton</span></button><button data-go="#/karne"><b>📊</b><span>Karnem</span></button></div>`;
 }
 const oyunHepsi = () => APPS.filter(a => !a.s || a.s.includes(S.sinif));
@@ -192,6 +193,7 @@ function oyunSayfa() {
 }
 function derslerSayfa() {
   return `${baslik('📚 Dersler', '')}<p class="lead">Hangi dersi çalışalım?</p>
+  <button class="ipucu tkr" style="width:100%;margin:0 0 12px" data-go="#/tekrar">🔁 Akıllı Tekrar${bekleyen().length ? ' · ' + bekleyen().length + ' soru bekliyor' : ''} ›</button>
   <div class="grid">${dersler(S.sinif).map((d, i) => { const m = mufredat(d); return `<button class="tile gir" style="--c:${DERS[d].r};animation-delay:${i * 45}ms" data-go="#/d/${d}"><span class="em">${DERS[d].e}</span><b>${DERS[d].ad}</b><span class="sm">${m.biten}/${m.ks.length} konu</span><div class="bar"><i style="width:${m.biten / m.ks.length * 100}%"></i></div></button>`; }).join('')}</div>
   <button class="btn ghost" style="margin-top:16px" data-go="#/duzey">🧭 Düzey belirleme testi</button>
   <p class="mut sm" style="text-align:center;margin-top:14px">Haftalık görevlerin dışında çalıştığın her adım +5 💰 kazandırır.</p>`;
@@ -262,8 +264,7 @@ function ayarSayfa() {
   <label class="f">Yanlış cevapta titreşim</label>${secim('aTit', S.tit ? 1 : 0, ACIK)}
   <label class="f">Tema</label>${secim('aTema', S.tema, S.temalar.map(t => [t, TEMA[t][0]]))}<p class="mut sm" style="margin-top:8px">Yeni tema ve karakterleri Ödüllerim sayfasından jetonla alabilirsin.</p></div>
   <div class="sec">Hatırlatma</div><div class="card">${android ? `<label class="f" style="margin-top:0">Günlük çalışma bildirimi</label>${secim('aHat', S.hat.on ? 1 : 0, ACIK)}<label class="f">Bildirim saati</label>${secim('aHatS', S.hat.h, [16, 17, 18, 19, 20].map(h => [h, h + ':00']))}` : '<p class="mut sm">Günlük hatırlatma bildirimi yalnızca Android uygulamasında çalışır.</p>'}</div>
-  <button class="btn ghost" style="margin-top:16px" data-go="#/duzey">🧭 Düzey belirleme testi</button>
-  <button class="btn ghost" style="margin-top:10px" data-go="#/veli">👨‍👩‍👧 Veli ekranı (hedef, süre sınırı, yedek)</button>
+  <button class="btn ghost" style="margin-top:16px" data-go="#/veli">👨‍👩‍👧 Veli ekranı (hedef, süre sınırı, yedek)</button>
   <p class="mut sm" style="text-align:center;margin-top:18px">Homework v${HW.VER} · ${Object.keys(KONU).length} konu · ${Object.values(KONU).reduce((t, k) => t + k.sorular.length, 0)} soru</p>`;
 }
 const ayar = (k, f, sonra) => v => { S[k] = f(v); save(); if (sonra) sonra(); ciz(); };
@@ -277,23 +278,24 @@ ACT.sesDene = () => { if (!S.sv) return toast('Efekt sesleri kapalı'); fanfar()
 ACT.okuDene = () => soyle('Merhaba ' + S.ad + '! Sesim böyle duyuluyor.', false);
 
 /* ---------- süre takibi ve mola ---------- */
-let molaGec = '', sayac = 0;
+let sayac = 0;
 setInterval(() => { if (document.hidden || !S.ad) return; const l = bugun(); l.sn = (l.sn || 0) + 15; if (++sayac % 4 === 0) save(); }, 15000);
-const molaVar = () => S.limit > 0 && molaGec !== gun() && ((bugun().sn || 0) + (bugun().oy || 0)) >= S.limit * 60;
+const molaVar = () => S.limit > 0 && S.molaGec !== gun() && ((bugun().sn || 0) + (bugun().oy || 0)) >= S.limit * 60;
 const molaSayfa = () => `<div class="card res" style="margin-top:40px"><div class="big">🌙</div><h2>Bugünlük bu kadar!</h2><p class="mut">Bugün ${dk((bugun().sn || 0) + (bugun().oy || 0))} dakika çalıştın. Harika iş çıkardın, şimdi dinlenme zamanı. Yarın görüşürüz!</p><button class="btn ghost" style="margin-top:18px" data-go="#/veli">Veli: devam etmeye izin ver</button></div>`;
 
 /* ---------- veli ekranı ---------- */
 let veliAcik = false, veliSoru = null;
+document.addEventListener('visibilitychange', () => { if (document.hidden && veliAcik) { veliAcik = false; veliSoru = null; if (rota[0] === 'veli') ciz(); } });
 function veliSayfa() {
   if (!veliAcik) {
-    veliSoru = veliSoru || [R(6, 9), R(6, 9)];
+    veliSoru = veliSoru || [R(12, 29), R(11, 19)];
     return `${baslik('👨‍👩‍👧 Veli Ekranı', '')}<div class="card"><p>Bu bölüm veliler içindir. Devam etmek için işlemin sonucunu yazın:</p><p style="font-size:26px;font-weight:800;text-align:center;margin:14px 0">${veliSoru[0]} × ${veliSoru[1]} = ?</p><div class="row"><input type="text" id="vcevap" inputmode="numeric" maxlength="3" placeholder="Sonuç"><button class="btn sm" data-act="veliGir">Gir</button></div></div>`;
   }
   const h = topla(haftaGunleri()), b = topla([gun()]), son14 = Array.from({ length: 14 }, (_, i) => gunEkle(i - 13)), t14 = son14.map(g => { const l = S.log[g] || {}; return dk((l.sn || 0) + (l.oy || 0)); }), mx = Math.max(30, ...t14);
   const yuzde = (d, n) => n ? '%' + Math.round(d / n * 100) : '–';
   const dl = dersler(S.sinif).map(d => ({ d, m: mufredat(d), x: S.dlog[d] || { n: 0, d: 0 } }));
   const zayif = Object.keys(S.konu).filter(id => KONU[id] && KONU[id].sinif === S.sinif && S.konu[id].t != null && S.konu[id].t < 70).sort((a, c) => S.konu[a].t - S.konu[c].t).slice(0, 6);
-  const srsKonu = {}; Object.keys(S.srs).forEach(q => { const id = q.split('#')[0]; if (KONU[id]) srsKonu[id] = (srsKonu[id] || 0) + 1; });
+  const srsKonu = {}; yanlislarim().forEach(q => { const id = q.split('#')[0]; if (KONU[id]) srsKonu[id] = (srsKonu[id] || 0) + 1; });
   const cokYanlis = Object.keys(srsKonu).sort((a, c) => srsKonu[c] - srsKonu[a]).slice(0, 5);
   return `${baslik('👨‍👩‍👧 Veli Ekranı', '')}
   <div class="card"><b>${esc(S.ad)} · ${S.sinif}. sınıf</b><div class="kv"><div><b>${dk(b.sn + b.oy)} dk</b><span class="mut sm">bugün</span></div><div><b>${dk(h.sn + h.oy)} dk</b><span class="mut sm">bu hafta</span></div><div><b>%${(() => { const as = planAdimlar(); return as.length ? Math.round(as.filter(a => a.ok).length / as.length * 100) : 100; })()}</b><span class="mut sm">haftalık plan</span></div></div>
@@ -324,7 +326,7 @@ function oneriler(h, dl) {
   if (geri.length) o.push(['oneri', 'Okul takvimine göre geride kalan dersler: ' + geri.map(x => `${DERS[x.d].ad} (${-x.m.fark} konu; okulda şu sıralar "${esc(x.m.okul.ad)}")`).join(', ') + '. Her gün bu derslerden bir konu çalışılması arayı kapatır.']);
   const hic = dl.filter(x => !x.x.n && ['turkce', 'matematik', 'hayat', 'fen', 'sosyal', 'ingilizce'].includes(x.d)).map(x => DERS[x.d].ad);
   if (hic.length && S.sonGun) o.push(['oneri', `Henüz hiç çalışılmayan ana dersler: ${hic.join(', ')}.`]);
-  if (n >= 20) o.push(['oneri', `${n} tekrar sorusu birikmiş. Yeni konuya geçmeden önce "Tekrar zamanı" kartından birikmiş tekrarların bitirilmesi kalıcı öğrenmeyi sağlar.`]);
+  if (n >= 20) o.push(['oneri', `${n} tekrar sorusu birikmiş. Yeni konuya geçmeden önce "Akıllı Tekrar" bölümünden birikmiş tekrarların bitirilmesi kalıcı öğrenmeyi sağlar.`]);
   if (ort > 90) o.push(['uyari', `Son 7 günde günlük ortalama ${ort} dakika ekran başında. İlkokul çağı için süre sınırı koymayı düşünebilirsiniz (aşağıda).`]);
   if (h.oy > h.sn * 2 && h.oy > 1800) o.push(['oneri', 'Bu hafta oyunlarda geçen süre ders çalışma süresinin iki katından fazla. Önce haftalık plandan günde birkaç adım yapılmasını kural hâline getirebilirsiniz.']);
   { const as = planAdimlar(), bt = as.filter(a => a.ok).length, oran = as.length ? bt / as.length : 1, gecen = 7 - haftaKalan();
@@ -336,6 +338,6 @@ function oneriler(h, dl) {
 }
 ACT.veliGir = () => { if (+$('#vcevap').value === veliSoru[0] * veliSoru[1]) { veliAcik = true; ciz(); } else { veliSoru = null; toast('Sonuç yanlış'); ciz(); } };
 ACT.veliCik = () => { veliAcik = false; veliSoru = null; git('#/'); };
-ACT.molaGec = () => { molaGec = gun(); toast('Bugün için süre sınırı kaldırıldı'); ciz(); };
+ACT.molaGec = () => { S.molaGec = gun(); save(); toast('Bugün için süre sınırı kaldırıldı'); ciz(); };
 
 temaUygula();

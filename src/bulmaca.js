@@ -40,7 +40,7 @@ function bulmacaSayfa(tur) {
 ACT.bZorluk = v => { S.bulZor = v === '1'; save(); B = {}; ciz(); };
 function bYeni(tur) { B = { tur, t0: Date.now(), hata: 0 }; BKUR[tur](); }
 ACT.bYeni = () => { bYeni(B.tur); bCiz(); };
-const bCiz = () => { $('#app').innerHTML = bGoster(); };
+const bCiz = () => { if (rota[0] === 'b' && rota[1]) $('#app').innerHTML = bGoster(); };
 function bGoster() {
   const T = BTUR[B.tur];
   if (B.bitti) return `${baslik(T[0] + ' ' + T[1], '#/b')}<div class="card res pop"><div class="big">🎉</div><h2>Bulmacayı çözdün!</h2><div class="kv"><div><b>${B.sn} sn</b><span class="mut sm">süre</span></div><div><b>${B.hata}</b><span class="mut sm">${B.tur === 'yapboz' ? 'hamle' : 'hata'}</span></div><div><b>+${bZor() ? 10 : 5} 💰</b><span class="mut sm">ödül</span></div></div><div class="two"><button class="btn ghost" data-go="#/b">Bulmacalar</button><button class="btn" data-act="bYeni">Yeni bulmaca →</button></div></div>`;

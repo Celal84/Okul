@@ -58,6 +58,7 @@ const konuYuzde = id => { const k = S.konu[id] || {}; return (k.a ? 25 : 0) + (k
 const dersYuzde = (sinif, ders) => { const ks = konular(sinif, ders); return ks.length ? Math.round(ks.reduce((t, k) => t + konuYuzde(k.id), 0) / ks.length) : 0; };
 const soruAl = (k, i) => ({ ...k.sorular[i], qid: k.id + '#' + i, ders: k.ders });
 const bekleyen = () => Object.keys(S.srs).filter(q => S.srs[q].t <= gun() && KONU[q.split('#')[0]] && KONU[q.split('#')[0]].sorular[+q.split('#')[1]]);
+const yanlislarim = () => Object.keys(S.srs).filter(q => S.srs[q].b < 6 && KONU[q.split('#')[0]] && KONU[q.split('#')[0]].sorular[+q.split('#')[1]]);
 const tekrarKonu = () => Object.keys(S.konu).filter(id => { const k = S.konu[id]; return KONU[id] && KONU[id].sinif === S.sinif && k.son && k.t != null && gunFark(k.son) >= KONU_ARALIK[Math.min(k.tk || 0, 4)]; });
 const gunFark = g => Math.round((new Date(gun()) - new Date(g)) / 864e5);
 
@@ -112,7 +113,7 @@ const GEN = {
   cevre(m) { const a = R(1, Math.max(2, m) - 1), b = R(a + 1, Math.max(3, m)); return { s: `Kısa kenarı ${a} cm, uzun kenarı ${b} cm olan dikdörtgenin çevresi kaç cm'dir?`, c: sayiSec(2 * (a + b), 6), a: `Çevre = 2 × (${a} + ${b}) = ${2 * (a + b)} cm` }; },
   alan(m) { const a = R(1, Math.max(2, m) - 1), b = R(a + 1, Math.max(3, m)); return { s: `Kısa kenarı ${a} cm, uzun kenarı ${b} cm olan dikdörtgenin alanı kaç santimetrekaredir?`, c: sayiSec(a * b, 8), a: `Alan = ${a} × ${b} = ${a * b} cm²` }; },
 };
-const uretUst = k => ['ritmik', 'kesir', 'saat'].includes(k.uret[0]) ? k.uret[1] : Math.max(3, Math.round((k.uret[1] || 20) * [0.6, 1, 1.3][duzey(k.ders)]));
+const uretUst = k => ['ritmik', 'kesir', 'saat'].includes(k.uret[0]) ? k.uret[1] : Math.max(3, Math.round((k.uret[1] || 20) * [0.6, 1, 1][duzey(k.ders)]));
 const uret = (k, n) => Array.from({ length: n }, () => ({ ...GEN[k.uret[0]](uretUst(k)), ders: k.ders }));
 
 /* ---------- yönlendirme ---------- */
@@ -143,6 +144,7 @@ function ciz() {
   rota = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   const [a, b, c] = rota;
   if (!S.sinif || !S.ad) return hosgeldin();
+  if (a !== 'veli') { veliAcik = false; veliSoru = null; }
   if (molaVar() && rota[0] !== 'veli') { document.body.classList.add('full'); $('#app').innerHTML = molaSayfa(); return; }
   let html, full = false;
   if (!a) html = evim();
@@ -219,7 +221,7 @@ function konuSayfa(id) {
   <div class="steps">${adimlar.map(([h, e, t, alt, ok], i) => `<button class="${ok ? 'ok' : i === sira ? 'on' : ''}" data-go="#/k/${id}/${h}"><i>${ok ? '✓' : i + 1}</i><span class="sp"><b>${e} ${t}</b><span class="mut sm">${alt}</span></span></button>`).join('')}
   ${k.uret && GEN[k.uret[0]] ? `<button data-go="#/k/${id}/alis"><i>♾️</i><span class="sp"><b>Sınırsız alıştırma</b><span class="mut sm">Her seferinde yeni sorular</span></span></button>` : ''}</div>
   <button class="btn big" style="background:${D.r}" data-go="#/k/${id}/${hedef}">${etiket} →</button>
-  ${gorevden ? '<button class="btn ghost" style="margin-top:10px" data-go="#/">🎯 Günlük görevlere dön</button>' : ''}</div>`;
+  ${gorevden ? '<button class="btn ghost" style="margin-top:10px" data-go="#/">🎯 Görevlere dön</button>' : ''}</div>`;
 }
 
 /* ---------- konu anlatımı ---------- */
@@ -267,7 +269,7 @@ ACT.esle = (v, b) => {
   const yan = v[0], i = +v.slice(1);
   if (!O.s || O.s[0] === yan) { O.s = [yan, i]; $('#app').innerHTML = esleCiz(); return; }
   if (O.s[1] === i) { O.tamam.push(i); O.s = null; bip(true); $('#app').innerHTML = esleCiz(); }
-  else { O.hata++; O.s = null; bip(false); b.classList.add('bad'); setTimeout(() => { if (O && O.tur === 'esle') $('#app').innerHTML = esleCiz(); }, 380); }
+  else { O.hata++; O.s = null; bip(false); b.classList.add('bad'); const h = location.hash; setTimeout(() => { if (location.hash === h && O && O.tur === 'esle') $('#app').innerHTML = esleCiz(); }, 380); }
 };
 
 /* ---------- test motoru ---------- */
@@ -299,8 +301,8 @@ ACT.cevap = v => {
   if (ok) O.dogru++; else O.yanlis.push(q);
   if (q.qid && !O.dz) {
     const s = S.srs[q.qid];
-    if (!ok) S.srs[q.qid] = { b: 1, t: gunEkle(1) };
-    else if (s && s.t <= gun()) { if (s.b >= 5) { delete S.srs[q.qid]; S.ogr = (S.ogr || 0) + 1; } else S.srs[q.qid] = { b: s.b + 1, t: gunEkle(ARALIK[s.b + 1]) }; }
+    if (!ok) S.srs[q.qid] = { b: 1, t: gunEkle(1), z: Date.now() };
+    else if (s && s.t <= gun()) { if (s.b >= 5) { S.srs[q.qid] = { b: 6, t: '9999-12-31', z: Date.now() }; S.ogr = (S.ogr || 0) + 1; } else S.srs[q.qid] = { b: s.b + 1, t: gunEkle(ARALIK[s.b + 1]), z: Date.now() }; }
   }
   gorevKontrol(); save(); $('#app').innerHTML = soruCiz();
   const e = document.querySelector('.exp'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -324,7 +326,7 @@ ACT.yeniden = () => ciz();
 
 /* ---------- akıllı tekrar ---------- */
 function tekrarSayfa() {
-  const b = bekleyen(), hepsi = Object.keys(S.srs).length, tk = tekrarKonu();
+  const b = bekleyen(), hepsi = yanlislarim().length, tk = tekrarKonu();
   return `${baslik('🔁 Akıllı Tekrar')}
   <div class="card"><div class="row"><div class="sp"><b style="font-size:18px">${b.length} soru bugün tekrar bekliyor</b><div class="mut sm">Yanlış yaptığın sorular 1, 2, 4, 7 ve 14 gün arayla yeniden sorulur. Beş kez doğru bilince kalıcı öğrenilmiş sayılır.</div></div></div>
   <div class="two"><button class="btn" data-act="tekrarBasla" ${b.length ? '' : 'disabled'}>Tekrara başla</button></div>
@@ -334,7 +336,7 @@ function tekrarSayfa() {
 }
 const srsSoru = q => { const [id, i] = q.split('#'); return soruAl(KONU[id], +i); };
 ACT.tekrarBasla = () => testAc({ ad: 'Akıllı Tekrar', sorular: shuffle(bekleyen()).slice(0, 15).map(srsSoru), geri: '#/tekrar' });
-ACT.tumYanlis = () => testAc({ ad: 'Yanlışlarım', sorular: shuffle(Object.keys(S.srs).filter(q => KONU[q.split('#')[0]] && KONU[q.split('#')[0]].sorular[+q.split('#')[1]])).slice(0, 15).map(srsSoru), geri: '#/tekrar' });
+ACT.tumYanlis = () => testAc({ ad: 'Yanlışlarım', sorular: shuffle(yanlislarim()).slice(0, 15).map(srsSoru), geri: '#/tekrar' });
 ACT.konuTekrar = id => { const k = KONU[id]; testAc({ ad: k.ad, konu: id, sorular: shuffle(k.sorular.map((_, i) => soruAl(k, i))).slice(0, 5), geri: '#/tekrar' }); };
 
 /* ---------- oyunlar, karne, ayarlar ---------- */
