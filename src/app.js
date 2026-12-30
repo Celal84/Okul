@@ -208,7 +208,7 @@ const appKart = a => `<button class="tile app" data-act="app" data-v="${a.id}"><
 ACT.app = id => { S.donus = location.hash; save(); location.href = 'apps/' + id + '/index.html'; };
 
 /* ---------- ders ve konu ---------- */
-ACT.deneme = d => { const hv = konular(S.sinif, d).flatMap(k => k.sorular.map((_, i) => soruAl(k, i))); testAc({ ad: DERS[d].ad + ' Denemesi', sorular: shuffle(hv).slice(0, 15), geri: '#/d/' + d }); };
+ACT.deneme = d => { const hv = konular(S.sinif, d).flatMap(k => k.sorular.map((_, i) => soruAl(k, i))); testAc({ ad: DERS[d].ad + ' Denemesi', sorular: shuffle(hv).slice(0, 15), geri: '#/d/' + d, deneme: 1 }); };
 function konuSayfa(id) {
   const k = KONU[id], r = S.konu[id] || {}, D = DERS[k.ders];
   S.son = id; save();
@@ -287,15 +287,18 @@ function soruCiz() {
   if (O.i >= N) return sonucCiz();
   const q = O.sorular[O.i], r = DERS[q.ders] ? DERS[q.ders].r : 'var(--pri)', cevap = O.sec != null;
   O.metin = q.s; O.en = ingMi(q.s, q.ders);
-  if (!cevap && S.oku && !O.en) setTimeout(() => soyle(q.s, false), 250);
+  if (!cevap && O.ilk == null && S.oku && !O.en) setTimeout(() => soyle(q.s, false), 250);
   return `<div style="--c:${r}"><div class="qhead"><button class="ib" data-go="${O.geri}" aria-label="Kapat">✕</button><div class="bar"><i style="width:${O.i / N * 100}%"></i></div><span class="mut sm">${O.i + 1}/${N}</span><button class="ib" data-act="oku">🔊</button></div>
   ${q.ders && !O.konu ? `<div class="mut sm" style="margin-bottom:6px">${DERS[q.ders].e} ${DERS[q.ders].ad}</div>` : ''}<div class="q">${zengin(q.s)}</div>
-  ${q.c.map((x, i) => `<button class="opt ${cevap ? (i === q.d ? 'ok' : i === O.sec ? 'no' : '') : ''}" ${cevap ? 'disabled' : ''} data-act="cevap" data-v="${i}"><span class="k">${cevap && i === q.d ? '✓' : cevap && i === O.sec ? '✕' : 'ABCD'[i]}</span><span>${zengin(x)}</span></button>`).join('')}
-  ${cevap ? `<div class="exp ${O.sec === q.d ? 'ok' : 'no'} pop"><b>${O.sec === q.d ? pick(['Harika! 🎉', 'Doğru! ⭐', 'Süpersin! 👏', 'Aferin! 💪']) : 'Doğru cevap: ' + zengin(q.c[q.d])}</b>${zengin(q.a)}</div><button class="btn" data-act="sonraki">${O.i + 1 === N ? 'Sonucu gör' : 'Devam →'}</button>` : ''}</div>`;
+  ${q.c.map((x, i) => { const yanlis = i === O.ilk || (cevap && i === O.sec && i !== q.d), dogru = cevap && i === q.d; return `<button class="opt ${dogru ? 'ok' : yanlis ? 'no' : ''}" ${cevap || i === O.ilk ? 'disabled' : ''} data-act="cevap" data-v="${i}"><span class="k">${dogru ? '✓' : yanlis ? '✕' : 'ABCD'[i]}</span><span>${zengin(x)}</span>${S.oku && !cevap && i !== O.ilk && temiz(x) ? `<span class="sesli" data-act="okuSik" data-v="${i}" aria-label="Şıkkı oku">🔊</span>` : ''}</button>`; }).join('')}
+  ${!cevap && O.ilk != null ? '<div class="exp no pop"><b>Bir daha dene! 💪</b></div>' : ''}
+  ${cevap ? `<div class="exp ${O.sec === q.d ? 'ok' : 'no'} pop"><b>${O.sec === q.d ? (O.ilk != null ? 'Bu kez doğru! 👏' : pick(['Harika! 🎉', 'Doğru! ⭐', 'Süpersin! 👏', 'Aferin! 💪'])) : 'Doğru cevap: ' + zengin(q.c[q.d])}</b>${zengin(q.a)}</div><button class="btn" data-act="sonraki">${O.i + 1 === N ? 'Sonucu gör' : 'Devam →'}</button>` : ''}</div>`;
 }
 ACT.cevap = v => {
-  if (O.sec != null) return;
-  const q = O.sorular[O.i], ok = +v === q.d; O.sec = +v; sus(); bip(ok); if (S.tit && !ok) titre(60);
+  if (O.sec != null || +v === O.ilk) return;
+  const q = O.sorular[O.i], ok = +v === q.d; sus(); bip(ok); if (S.tit && !ok) titre(60);
+  if (O.ilk != null) { O.sec = +v; return soruGuncelle(); }
+  if (!ok && !O.dz && !O.deneme && q.c.length > 2) O.ilk = +v; else O.sec = +v;
   if (O.dz) { O.dzSonuc[q.konuId] = ok; O.ard = ok ? 0 : (O.ard || 0) + 1; } else islem(ok, q.ders);
   if (O.adaptif) adaptifCevap(ok);
   if (ok) O.dogru++; else O.yanlis.push(q);
@@ -304,10 +307,14 @@ ACT.cevap = v => {
     if (!ok) S.srs[q.qid] = { b: 1, t: gunEkle(1), z: Date.now() };
     else if (s && s.t <= gun()) { if (s.b >= 5) { S.srs[q.qid] = { b: 6, t: '9999-12-31', z: Date.now() }; S.ogr = (S.ogr || 0) + 1; } else S.srs[q.qid] = { b: s.b + 1, t: gunEkle(ARALIK[s.b + 1]), z: Date.now() }; }
   }
-  gorevKontrol(); save(); $('#app').innerHTML = soruCiz();
-  const e = document.querySelector('.exp'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  gorevKontrol(); save(); soruGuncelle();
 };
-ACT.sonraki = () => { if (O.dz && O.ard >= 3) O.sorular = O.sorular.slice(0, O.i + 1); if (O.adaptif && O.sorular.length < O.n) O.sorular.push(adaptifSec()); O.i++; O.sec = null; $('#app').innerHTML = soruCiz(); window.scrollTo(0, 0); };
+function soruGuncelle() {
+  $('#app').innerHTML = soruCiz();
+  const e = document.querySelector('.exp'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+ACT.okuSik = i => { const q = O.sorular[O.i], x = q.c[+i]; soyle(x, ingMi(x, q.ders)); };
+ACT.sonraki = () => { if (O.dz && O.ard >= 3) O.sorular = O.sorular.slice(0, O.i + 1); if (O.adaptif && O.sorular.length < O.n) O.sorular.push(adaptifSec()); O.i++; O.sec = null; O.ilk = null; $('#app').innerHTML = soruCiz(); window.scrollTo(0, 0); };
 function sonucCiz() {
   if (O.dz) return duzeySonuc();
   const n = O.sorular.length, y = Math.round(O.dogru / n * 100), st = y >= 90 ? 3 : y >= 70 ? 2 : y >= 50 ? 1 : 0;
