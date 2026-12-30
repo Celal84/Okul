@@ -32,6 +32,22 @@
     addEventListener('resize', function () { if (pos) yer(pos[0], pos[1]); });
     document.body.appendChild(b);
   }
+  // süre sınırı dolduysa oyunun üstüne "süre doldu" katmanı
+  function bugunG() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function sinirBak() {
+    try {
+      var S = JSON.parse(localStorage.getItem('homework.v1') || 'null'), g = bugunG();
+      if (!S || !(S.limit > 0) || S.molaGec === g || document.getElementById('hw-mola')) return;
+      var l = (S.log || {})[g] || {}; if ((l.sn || 0) + (l.oy || 0) < S.limit * 60) return;
+      var k = document.createElement('div'); k.id = 'hw-mola';
+      k.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#f3f5fb;color:#1e2337;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:600 18px system-ui,sans-serif';
+      k.innerHTML = '<div style="font-size:64px">🌙</div><h2 style="margin:0">Bugünlük bu kadar!</h2><p style="margin:0">Harika iş çıkardın, şimdi dinlenme zamanı.</p><button style="border:0;border-radius:14px;background:#4f46e5;color:#fff;font:700 18px system-ui,sans-serif;padding:14px 28px">Ana sayfaya dön</button>';
+      k.querySelector('button').onclick = function () { location.href = HUB; };
+      document.body.appendChild(k);
+      try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* yok */ }
+    } catch (e) { /* yok */ }
+  }
+  addEventListener('load', sinirBak);
   // oyunda geçen süreyi veli ekranı için kaydet
   setInterval(function () {
     if (document.hidden) return;
@@ -41,6 +57,7 @@
       S.log = S.log || {}; var l = S.log[g] || (S.log[g] = { n: 0, d: 0 }); l.oy = (l.oy || 0) + 30;
       localStorage.setItem('homework.v1', JSON.stringify(S));
     } catch (e) { /* yok */ }
+    sinirBak();
   }, 30000);
   if (document.body) kur(); else addEventListener('DOMContentLoaded', kur);
 })();

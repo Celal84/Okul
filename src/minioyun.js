@@ -41,7 +41,6 @@ function miniSayfa(tur) {
     <div class="sec">Matematik oyunları</div>${grup('matematik').map(kart).join('')}
     <div class="sec">Türkçe oyunları</div>${grup('turkce').map(kart).join('')}
     <div class="sec">Dikkat ve hafıza</div>${ts.filter(t => !MTUR[t].d).map(kart).join('')}
-    <div class="sec">Büyük oyunlar · her dakika +1 💰</div><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${oyunHepsi().map(appKart).join('')}</div>
     <p class="mut sm" style="text-align:center;margin-top:14px">Kısa oyunlar 8 tur sürer; yıldızına göre 5-9 💰 kazanırsın.</p>`;
   }
   if (M.tur !== tur || M.bitti) mYeni(tur);
@@ -49,7 +48,7 @@ function miniSayfa(tur) {
 }
 function mYeni(tur) { clearTimeout(M.zaman); M = { tur, i: 0, n: 8, hata: 0, kilit: false, s: mSinif() }; MKUR[tur](); }
 ACT.mYeni = () => { mYeni(M.tur); mCiz(); };
-const mCiz = () => { $('#app').innerHTML = mGoster(); if (MSONRA[M.tur] && !M.bitti) MSONRA[M.tur](); };
+const mCiz = () => { if (rota[0] !== 'o' || !rota[1]) return; $('#app').innerHTML = mGoster(); if (MSONRA[M.tur] && !M.bitti) MSONRA[M.tur](); };
 function mGoster() {
   const T = MTUR[M.tur];
   if (M.bitti) return `${baslik(T.e + ' ' + T.ad, '#/o')}<div class="card res pop"><div class="big">${M.yildiz === 3 ? '🏆' : M.yildiz === 2 ? '🎉' : '💪'}</div><h2>${M.yildiz === 3 ? 'Harikasın!' : M.yildiz === 2 ? 'Çok iyi!' : 'Biraz daha oynayalım'}</h2><div>${yildiz(M.yildiz)}</div><div class="kv"><div><b>${M.n}</b><span class="mut sm">tur</span></div><div><b>${M.hata}</b><span class="mut sm">hata</span></div><div><b>+${3 + M.yildiz * 2} 💰</b><span class="mut sm">ödül</span></div></div><div class="two"><button class="btn ghost" data-go="#/o">Oyunlar</button><button class="btn" style="background:${T.r}" data-act="mYeni">Tekrar oyna →</button></div></div>`;
@@ -74,7 +73,7 @@ MKUR.balon = () => {
   if (s === 1) { if (Math.random() < 0.5) { const a = R(2, 12), b = R(1, 20 - a > 9 ? 9 : 20 - a); soru = `${a} + ${b}`; d = a + b; } else { const a = R(5, 20), b = R(1, Math.min(9, a - 1)); soru = `${a} − ${b}`; d = a - b; } }
   else if (s === 2) { const t = R(0, 2); if (t === 0) { const a = R(15, 58), b = R(13, 38); soru = `${a} + ${b}`; d = a + b; } else if (t === 1) { const a = R(31, 95), b = R(12, a - 9); soru = `${a} − ${b}`; d = a - b; } else { const a = R(2, 5), b = R(2, 10); soru = `${a} × ${b}`; d = a * b; } }
   else if (s === 3) { if (Math.random() < 0.55) { const a = R(6, 9), b = R(3, 9); soru = `${a} × ${b}`; d = a * b; } else { const b = R(3, 9), q = R(3, 10); soru = `${b * q} ÷ ${b}`; d = q; } }
-  else { const t = R(0, 2); if (t === 0) { const a = R(12, 48), b = R(3, 9); soru = `${a} × ${b}`; d = a * b; } else if (t === 1) { const b = R(4, 9), q = R(11, 25); soru = `${b * q} ÷ ${b}`; d = q; } else { const n = pick([3, 4, 5, 6, 8]), k = R(2, n - 1), q = R(2, 9); soru = `${n * q} sayısının ${k}/${n}'i`; d = k * q; } }
+  else { const t = R(0, 2); if (t === 0) { const a = R(12, 48), b = R(3, 9); soru = `${a} × ${b}`; d = a * b; } else if (t === 1) { const b = R(4, 9), q = R(11, 25); soru = `${b * q} ÷ ${b}`; d = q; } else { const n = pick([3, 4, 5, 6, 8]), k = R(2, n - 1), q = R(2, 9); soru = `${n * q} sayısının ${k}/${n}${{ 3: "'ü", 4: "'ü", 5: "'i", 6: "'sı", 8: "'i" }[n]}`; d = k * q; } }
   M.soru = soru; M.c = shuffle(sayiSec(d, d > 60 ? 12 : d > 20 ? 6 : 3)); M.d = String(d);
 };
 MCIZ.balon = () => `<div class="msoru">${M.soru} = ?</div><div class="gok">${['☁️', '☁️', '☁️'].map((b, i) => `<span class="bulut" style="top:${[8, 30, 55][i]}%;animation-duration:${[38, 52, 44][i]}s;animation-delay:-${i * 13}s">${b}</span>`).join('')}${M.c.map((x, i) => `<button class="balon2" style="left:${4 + i * 24}%;--h:${[350, 205, 30, 265][i]};animation-duration:${6.5 + (i * 7 % 4) * 0.9}s;animation-delay:-${(i * 5 % 4) * 1.3}s" data-act="balon" data-v="${x}"><span>${x}</span></button>`).join('')}</div><p class="mut sm" style="text-align:center;margin-top:10px">Doğru cevabın yazdığı balonu patlat!</p>`;

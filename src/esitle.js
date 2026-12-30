@@ -57,7 +57,7 @@ function birlestir(Y, U, taban) {
     B.log[g] = o;
   });
   B.srs = {};
-  anahtarlar(Y.srs, U.srs).forEach(q => { const a = (Y.srs || {})[q], b = (U.srs || {})[q]; B.srs[q] = !a ? b : !b ? a : (b.b > a.b || (b.b === a.b && b.t > a.t)) ? b : a; });
+  anahtarlar(Y.srs, U.srs).forEach(q => { const a = (Y.srs || {})[q], b = (U.srs || {})[q]; B.srs[q] = !a ? b : !b ? a : (a.z || b.z) ? ((b.z || 0) > (a.z || 0) ? b : a) : (b.b > a.b || (b.b === a.b && b.t > a.t)) ? b : a; });
   B.rozet = { ...(U.rozet || {}), ...(Y.rozet || {}) };
   anahtarlar(Y.rozet, U.rozet).forEach(r => { const a = (Y.rozet || {})[r], b = (U.rozet || {})[r]; if (a && b) B.rozet[r] = a < b ? a : b; });
   B.temalar = [...new Set([...(Y.temalar || []), ...(U.temalar || [])])].sort();
